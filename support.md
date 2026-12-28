@@ -72,3 +72,7 @@ Restoring brings back Plus, not your saved trips, which are stored only on your 
 ## Privacy
 
 Read the [Privacy Policy](privacy.html). For privacy-related questions, use the same contact email above.
+
+## Photo credits
+
+See the [credits for photos in our App Store screenshots](credits.html).
