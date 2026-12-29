@@ -17,13 +17,8 @@ permalink: /credits.html
 
 These Wikimedia Commons photos appear in the App Store screenshots of **Rondmere: City Day Planner**. The app crops and resizes them. The photographers do not endorse the app.
 
-- **Colosseum, Rome:** [photo](https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg) by FeaturedPics, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
-- **Big Ben, London:** [photo](https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg) by Christian David, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
-- **Musée d'Orsay, Paris:** [photo](https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_d%27Orsay,_North-West_view,_Paris_7e_140402.jpg) by DXR, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
-- **Notre-Dame de Paris:** [photo](https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris,_4_October_2017.jpg) by Ali Sabbagh, [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en)
-- **Place de la Concorde, Paris:** [photo](https://commons.wikimedia.org/wiki/File:Place_de_la_Concorde_from_the_Eiffel_Tower,_Paris_April_2011.jpg) by Cristian Bortes, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+- **Sagrada Família, Barcelona:** [photo](https://commons.wikimedia.org/wiki/File:Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg) by ProtoplasmaKid, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)
+- **Barcelona Cathedral:** [photo](https://commons.wikimedia.org/wiki/File:Barcelona_Cathedral_Saint_Eulalia.jpg) by Fernando, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
 - **Eiffel Tower, Paris:** [photo](https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg) by Benh Lieu Song, public domain
-- **Fushimi Inari Taisha, Kyoto:** [photo](https://commons.wikimedia.org/wiki/File:KyotoFushimiInariLarge.jpg) by Paul Vlaar, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
-- **Sagrada Família, Barcelona:** [photo](https://commons.wikimedia.org/wiki/File:SF_octubre_26.jpg) by Canaan, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
 
 Back to [Support](support.html).
