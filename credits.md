@@ -15,9 +15,10 @@ permalink: /credits.html
 
 # Photo Credits
 
-These Wikimedia Commons photos appear in the App Store screenshots of **Rondmere: City Day Planner**. The app crops and resizes them. The photographers do not endorse the app.
+These Wikimedia Commons photos appear in the App Store screenshots of **Rondmere: City Day Planner** and in the app images on this website. The app crops and resizes them. The photographers do not endorse the app.
 
 - **Sagrada Família, Barcelona:** [photo](https://commons.wikimedia.org/wiki/File:Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg) by ProtoplasmaKid, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)
+- **Casa Batlló, Barcelona:** [photo](https://commons.wikimedia.org/wiki/File:Casa_Batllo_Overview_Barcelona_Spain_cut.jpg) by ChristianSchd, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
 - **Barcelona Cathedral:** [photo](https://commons.wikimedia.org/wiki/File:Barcelona_Cathedral_Saint_Eulalia.jpg) by Fernando, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
 - **Eiffel Tower, Paris:** [photo](https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg) by Benh Lieu Song, public domain
 

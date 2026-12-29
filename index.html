@@ -3,54 +3,200 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rondmere — Legal &amp; Support</title>
-<meta name="description" content="Privacy policy and support for Rondmere: City Day Planner, the iPhone day-trip planner.">
+<title>Rondmere: City Day Planner for iPhone</title>
+<meta name="description" content="Enter a city and the hours you have, and get a day plan with famous sights, a route and travel times. Coming to iPhone.">
+<link rel="canonical" href="https://luisgaruzweb.github.io/rondmere-legal/">
+<link rel="icon" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rondmere">
+<meta property="og:title" content="Less planning. More travel.">
+<meta property="og:description" content="Enter a city and the hours you have, and get a day plan with famous sights, a route and travel times.">
+<meta property="og:url" content="https://luisgaruzweb.github.io/rondmere-legal/">
+<meta property="og:image" content="https://luisgaruzweb.github.io/rondmere-legal/images/share.png">
+<meta property="og:image:alt" content="Rondmere: Less planning. More travel. A day plan for Barcelona on an iPhone.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f3f78">
 <style>
-  :root { color-scheme: light dark; }
-  * { box-sizing: border-box; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.6; margin: 0; padding: 3rem 1.25rem;
-    display: flex; justify-content: center;
-    color: #1d1d1f; background: #f5f5f7;
-  }
-  main { width: 100%; max-width: 34rem; }
-  h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 .5rem; }
-  .tagline { margin: 0 0 2rem; color: #6e6e73; font-size: 1.05rem; }
-  nav { display: grid; gap: .9rem; }
-  a.card {
-    display: block; padding: 1.1rem 1.25rem; border-radius: 14px;
-    background: #fff; text-decoration: none; color: inherit;
-    border: 1px solid rgba(0,0,0,.08); box-shadow: 0 1px 3px rgba(0,0,0,.06);
-  }
-  a.card:hover, a.card:focus-visible { border-color: #06c; outline: none; }
-  a.card strong { display: block; font-size: 1.1rem; color: #06c; }
-  a.card span { color: #6e6e73; font-size: .95rem; }
-  footer { margin-top: 2.5rem; color: #6e6e73; font-size: .85rem; }
-  @media (prefers-color-scheme: dark) {
-    body { color: #f5f5f7; background: #1c1c1e; }
-    a.card { background: #2c2c2e; border-color: rgba(255,255,255,.12); box-shadow: none; }
-    a.card strong { color: #6cb6ff; }
-    a.card:hover, a.card:focus-visible { border-color: #6cb6ff; }
-    .tagline, a.card span, footer { color: #98989d; }
-  }
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #1b1526);
+  --ink: light-dark(#2a1f3b, #f4eff9);
+  --soft: light-dark(#635873, #bdb2cc);
+  --line: light-dark(#e2dbe8, #40354f);
+  --link: light-dark(#4b3bd6, #b3a8ff);
+  --plum: #4b3a64;
+  --sun: #ffd486;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-x: clip; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+h3 { font-size: 1.3rem; line-height: 1.2; letter-spacing: -.01em; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+
+.hero { position: relative; overflow: hidden; color: #fff; background: linear-gradient(#1f3f78 0%, #3a4578 34%, #84566e 60%, #e5784f 80%, #fb9a58 100%); }
+.scene { position: absolute; inset: 0; width: 100%; height: calc(100% + 1px); pointer-events: none; }
+.sun { position: absolute; left: 61%; bottom: 4%; width: 270px; aspect-ratio: 1; border-radius: 50%; background: var(--sun); box-shadow: 0 0 110px 60px #ffc07a80; }
+.hero .wrap { position: relative; }
+nav { display: flex; align-items: center; gap: 4px 22px; padding-block: 16px; }
+nav a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+nav a:hover { text-decoration: underline; }
+.brand { font-weight: 700; font-size: 1.2rem; gap: 10px; margin-right: auto; }
+.brand img { width: 36px; height: 36px; }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 40px clamp(32px, 8vw, 110px); padding: clamp(16px, 4vw, 44px) 0 56px; }
+.pitch { padding-top: clamp(0px, 6vw, 72px); }
+h1 { font-size: clamp(2.7rem, 7vw, 4.6rem); line-height: 1; letter-spacing: -.035em; }
+h1 span { display: block; }
+.pitch p { max-width: 31rem; margin-top: 22px; font-size: 1.2rem; line-height: 1.45; }
+.button { display: inline-flex; align-items: center; min-height: 52px; margin-top: 28px; padding: 10px 26px; border-radius: 26px; background: var(--sun); color: #2a1f3b; font-weight: 650; font-size: 1.08rem; text-decoration: none; }
+.button:hover { background: #ffe2ad; }
+.pitch .note { margin-top: 14px; font-size: 1rem; }
+
+.phone { width: 100%; }
+
+.when { background: var(--plum); color: #fff; padding: clamp(28px, 5vw, 56px) 0 clamp(48px, 7vw, 84px); }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(24px, 4vw, 52px); }
+.when .three { margin-top: 32px; }
+.when h3 { font-size: 1.5rem; }
+.when p { margin-top: 10px; color: #e6dced; }
+
+.how { padding: clamp(56px, 8vw, 104px) 0; }
+.how .three { margin-top: 44px; }
+.step { display: flex; flex-direction: column; gap: 26px; }
+.step .phone { max-width: 290px; margin: auto auto 0; }
+.step p { margin-top: 8px; color: var(--soft); }
+
+.facts { border-top: 1px solid var(--line); padding: clamp(48px, 7vw, 88px) 0; }
+.facts .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 64px; }
+details { border-bottom: 1px solid var(--line); }
+details:first-child { border-top: 1px solid var(--line); }
+summary { cursor: pointer; padding: 16px 0; font-weight: 600; font-size: 1.08rem; }
+details p { padding-bottom: 18px; color: var(--soft); max-width: 40rem; }
+
+.test { position: relative; overflow: hidden; background: var(--sun); color: #2a1f3b; padding: clamp(48px, 7vw, 84px) 0 clamp(96px, 11vw, 140px); }
+.test .wrap { position: relative; }
+.test .hills { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(56px, 8vw, 100px); }
+.test .tower { position: absolute; right: max(4vw, 50% - 560px); bottom: clamp(10px, 2vw, 26px); width: 380px; }
+.test p { max-width: 36rem; margin-top: 16px; font-size: 1.12rem; }
+.test .button { background: #3b2c52; color: #fff; }
+.test .button:hover { background: #55426f; }
+.test a:not(.button) { color: inherit; }
+.test :focus-visible { outline-color: #3b2c52; }
+
+footer { background: #2a1f3b; color: #d9cfe3; padding: 32px 0 40px; font-size: .95rem; }
+footer .links { display: flex; flex-wrap: wrap; gap: 0 26px; margin-bottom: 12px; }
+footer a { color: #fff; display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 1040px) { .test .tower { display: none; } }
+@media (max-width: 760px) {
+  .intro { grid-template-columns: minmax(0, 1fr); padding-bottom: 40px; }
+  .intro .phone { width: min(290px, 100%); margin-inline: auto; }
+  .sun { left: auto; right: -70px; bottom: 5%; width: 220px; }
+  .three, .facts .wrap { grid-template-columns: minmax(0, 1fr); }
+  .how .three { gap: 64px; }
+  nav { gap: 4px 16px; }
+  nav .how-link { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
+
+<header class="hero">
+  <div class="sun"></div>
+  <svg class="scene" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 596C260 560 420 588 640 574S900 540 1000 552V700H0Z" fill="#a07698"/>
+    <path d="M0 640C220 616 480 634 700 620S920 604 1000 606V700H0Z" fill="#77577f"/>
+    <path d="M0 684C260 664 520 676 740 666S940 656 1000 658V700H0Z" fill="#4b3a64"/>
+  </svg>
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="brand" href="./"><img src="images/icon.png" width="36" height="36" alt="">Rondmere</a>
+      <a class="how-link" href="#how">How it works</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <div class="intro">
+      <div class="pitch">
+        <h1><span>Less planning.</span> <span>More travel.</span></h1>
+        <p>Tell Rondmere the city and how many hours you have. It gives you a day plan with famous sights, a route and travel times.</p>
+        <a class="button" href="#test">Help test it</a>
+        <p class="note">Coming to iPhone. Not on the App Store yet.</p>
+      </div>
+      <img class="phone" src="images/map.webp" width="760" height="1551" alt="Rondmere showing a six-hour day in Barcelona: five stops joined by a route that starts and ends at the cruise terminal.">
+    </div>
+  </div>
+</header>
+
 <main>
-  <h1>Rondmere: City Day Planner</h1>
-  <p class="tagline">The iPhone day-trip planner. No account, no ads, no tracking.</p>
-  <nav>
-    <a class="card" href="privacy.html">
-      <strong>Privacy Policy</strong>
-      <span>What data the app handles — and what it never does.</span>
-    </a>
-    <a class="card" href="support.html">
-      <strong>Support</strong>
-      <span>Get help, report a bug, or request a feature.</span>
-    </a>
-  </nav>
-  <footer>Rondmere for iPhone · Requires iOS 26</footer>
+  <section class="when">
+    <div class="wrap">
+      <h2>For the time you actually have</h2>
+      <div class="three">
+        <div><h3>A few free hours</h3><p>A layover, a cruise stop or an afternoon after work. Four hours in a new city? Here’s your day.</p></div>
+        <div><h3>A weekend away</h3><p>Skip the evening of tabs, lists and maps. Make a plan for Saturday, then another for Sunday.</p></div>
+        <div><h3>A big vacation</h3><p>Plan each day before you go. Save a day and the next one in that city can skip the sights you’ve already planned.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <h2>From a city name to a full day</h2>
+      <div class="three">
+        <div class="step">
+          <div><h3>Say how long you have</h3><p>Choose from 1 to 24 hours, where you start, and whether you’ll walk, drive or take public transport.</p></div>
+          <img class="phone" src="images/plan.webp" width="760" height="1551" loading="lazy" alt="The planning form: Barcelona, starting at the cruise terminal, six hours, driving, with Return to start turned on.">
+        </div>
+        <div class="step">
+          <div><h3>See every stop timed</h3><p>Famous sights come first. Reorder or remove stops, or change how long you stay, and the plan updates.</p></div>
+          <img class="phone" src="images/stops.webp" width="760" height="1551" loading="lazy" alt="The day as a list: five stops with visit times and driving times, five hours and 26 minutes in total, 34 minutes left.">
+        </div>
+        <div class="step">
+          <div><h3>Follow it there and back</h3><p>Get turn-by-turn directions when walking or driving. The plan can keep time for the trip back to your port, airport or hotel.</p></div>
+          <img class="phone" src="images/directions.webp" width="760" height="1551" loading="lazy" alt="Directions on the map, with the next turn at the top and the cruise terminal as the final stop.">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts">
+    <div class="wrap">
+      <h2>Good to know</h2>
+      <div>
+        <details open><summary>What does it cost?</summary><p>Planning, directions, photos and up to 3 saved trips will be free. Rondmere Plus will be a single purchase, not a subscription. It adds unlimited saved trips, an AI guide to each stop and an assistant that answers questions about the app.</p></details>
+        <details><summary>Which iPhones does it work on?</summary><p>Any iPhone with iOS 26 or later. The AI guide and assistant also need an iPhone that supports Apple Intelligence.</p></details>
+        <details><summary>Does it collect my data?</summary><p>No account, no ads and no tracking. Your saved trips stay on your iPhone. The <a href="privacy.html">privacy policy</a> explains what is sent to Apple Maps and Wikipedia to make a plan.</p></details>
+        <details><summary>Does it work without internet?</summary><p>No. Planning a trip and loading maps need a connection.</p></details>
+        <details><summary>What doesn’t it do?</summary><p>It plans sights, not restaurants or hotels, and it doesn’t check opening times or sell tickets. Travel times are estimates, so leave extra time if you have a ship or a flight to catch.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="test" id="test">
+    <img class="tower" src="images/tower.webp" width="640" height="640" loading="lazy" alt="">
+    <svg class="hills" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C260 8 520 48 740 22S940 6 1000 14V100H0Z" fill="#77577f"/><path d="M0 74C260 46 520 78 740 56S940 40 1000 46V100H0Z" fill="#2a1f3b"/></svg>
+    <div class="wrap">
+      <h2>Going somewhere soon?</h2>
+      <p>Help test Rondmere before it launches. Email me where you’re going and when, and I’ll write back when the test version is ready. You’ll need an iPhone with iOS 26 or later.</p>
+      <a class="button" href="mailto:luisgbapple@hotmail.com?subject=I%27d%20like%20to%20test%20Rondmere&body=Where%20I%27m%20going%3A%0AWhen%3A%0AMy%20iPhone%20model%3A%0A">Email me to join</a>
+      <p>Or write to <a href="mailto:luisgbapple@hotmail.com">luisgbapple@hotmail.com</a>. I’ll use your address only for the test.</p>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <div class="links"><a href="support.html">Support</a><a href="privacy.html">Privacy policy</a><a href="credits.html">Photo credits</a></div>
+    <p>Apple and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries. Apple Intelligence and Apple Maps are trademarks of Apple Inc. App Store is a service mark of Apple Inc.</p>
+  </div>
+</footer>
+
 </body>
 </html>
