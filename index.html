@@ -28,7 +28,7 @@
   --plum: #4b3a64;
   --sun: #ffd486;
 }
-* { box-sizing: border-box; min-width: 0; }
+*, ::before, ::after { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-x: clip; }
 img { display: block; max-width: 100%; height: auto; }
@@ -40,8 +40,10 @@ a { color: var(--link); }
 :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 6px; }
 .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
 
-.hero { position: relative; overflow: hidden; color: #fff; background: linear-gradient(#1f3f78 0%, #3a4578 34%, #84566e 60%, #e5784f 80%, #fb9a58 100%); }
+.hero { position: relative; overflow: clip; color: #fff; background: linear-gradient(#1f3f78 0%, #3a4578 34%, #84566e 60%, #e5784f 80%, #fb9a58 100%); }
 .scene { position: absolute; inset: 0; width: 100%; height: calc(100% + 1px); pointer-events: none; }
+.night { position: absolute; inset: 0; opacity: 0; background: linear-gradient(#10163a, #2a2350 55%, #4b3a64); }
+.stars { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .sun { position: absolute; left: 61%; bottom: 4%; width: 270px; aspect-ratio: 1; border-radius: 50%; background: var(--sun); box-shadow: 0 0 110px 60px #ffc07a80; }
 .hero .wrap { position: relative; }
 nav { display: flex; align-items: center; gap: 4px 22px; padding-block: 16px; }
@@ -62,13 +64,23 @@ h1 span { display: block; }
 
 .when { background: var(--plum); color: #fff; padding: clamp(28px, 5vw, 56px) 0 clamp(48px, 7vw, 84px); }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(24px, 4vw, 52px); }
-.when .three { margin-top: 32px; }
+.when .three { margin-top: 36px; }
+.route { display: block; width: 100%; max-width: 300px; height: auto; margin-bottom: 18px; overflow: visible; }
+.route path { fill: none; stroke: var(--sun); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.route circle { fill: var(--plum); stroke: #fff; stroke-width: 4; transform-box: fill-box; transform-origin: center; }
+.route .start { fill: #fff; }
 .when h3 { font-size: 1.5rem; }
 .when p { margin-top: 10px; color: #e6dced; }
 
 .how { padding: clamp(56px, 8vw, 104px) 0; }
 .how .three { margin-top: 44px; }
+.how .three { --gap: clamp(24px, 4vw, 52px); column-gap: var(--gap); }
 .step { display: flex; flex-direction: column; gap: 26px; }
+.leg { position: relative; height: 18px; margin-bottom: 20px; }
+.leg::before, .leg i { content: ""; position: absolute; left: 9px; right: calc(-9px - var(--gap)); top: 7px; height: 4px; background: var(--line); }
+.leg i { background: var(--link); transform-origin: left; }
+.leg::after { content: ""; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); border: 4px solid var(--link); }
+.step:last-child .leg::before, .step:last-child .leg i { right: 0; border-radius: 2px; }
 .step .phone { max-width: 290px; margin: auto auto 0; }
 .step p { margin-top: 8px; color: var(--soft); }
 
@@ -79,40 +91,114 @@ details:first-child { border-top: 1px solid var(--line); }
 summary { cursor: pointer; padding: 16px 0; font-weight: 600; font-size: 1.08rem; }
 details p { padding-bottom: 18px; color: var(--soft); max-width: 40rem; }
 
-.test { position: relative; overflow: hidden; background: var(--sun); color: #2a1f3b; padding: clamp(48px, 7vw, 84px) 0 clamp(96px, 11vw, 140px); }
+.test { position: relative; overflow: clip; background: var(--sun); color: #2a1f3b; padding: clamp(48px, 7vw, 84px) 0 clamp(96px, 11vw, 140px); }
 .test .wrap { position: relative; }
 .test .hills { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(56px, 8vw, 100px); }
-.test .tower { position: absolute; right: max(4vw, 50% - 560px); bottom: clamp(10px, 2vw, 26px); width: 380px; }
+.test .landmark { position: absolute; right: max(4vw, 50% - 560px); bottom: clamp(10px, 2vw, 26px); width: 380px; }
+.flight { position: absolute; right: max(4vw, 50% - 560px); bottom: 140px; width: 540px; height: auto; overflow: visible; }
+.flight .trail { fill: none; stroke: #77577f; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 11; }
+.flight .reveal { fill: none; stroke: #fff; stroke-width: 12; stroke-dasharray: 1; }
+.flight .plane { fill: #3b2c52; offset-path: path("M10 300C120 300 190 190 300 120S500 40 590 30"); offset-distance: 100%; }
 .test p { max-width: 36rem; margin-top: 16px; font-size: 1.12rem; }
 .test .button { background: #3b2c52; color: #fff; }
 .test .button:hover { background: #55426f; }
 .test a:not(.button) { color: inherit; }
 .test :focus-visible { outline-color: #3b2c52; }
 
-footer { background: #2a1f3b; color: #d9cfe3; padding: 32px 0 40px; font-size: .95rem; }
+footer { position: relative; margin-top: -1px; background: #2a1f3b; color: #d9cfe3; padding: 32px 0 40px; font-size: .95rem; }
 footer .links { display: flex; flex-wrap: wrap; gap: 0 26px; margin-bottom: 12px; }
 footer a { color: #fff; display: inline-flex; align-items: center; min-height: 44px; }
 
-@media (max-width: 1040px) { .test .tower { display: none; } }
+@media (max-width: 1040px) {
+  .test { padding-bottom: 300px; }
+  .test .landmark { width: 230px; right: 2vw; }
+  .flight { width: min(420px, 100vw - 60px); right: auto; left: 20px; bottom: 80px; }
+}
 @media (max-width: 760px) {
   .intro { grid-template-columns: minmax(0, 1fr); padding-bottom: 40px; }
   .intro .phone { width: min(290px, 100%); margin-inline: auto; }
   .sun { left: auto; right: -70px; bottom: 5%; width: 220px; }
   .three, .facts .wrap { grid-template-columns: minmax(0, 1fr); }
   .how .three { gap: 64px; }
+  .when .three { gap: 48px; }
+  .leg::before, .leg i { right: 0; border-radius: 2px; }
   nav { gap: 4px 16px; }
   nav .how-link { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Motion. Nothing loops, and the page is complete without it. The iPhone
+   images never move: Apple's marketing guidelines don't allow it. */
+@keyframes rise { from { translate: 0 240px; } }
+@keyframes hill { from { translate: 0 90px; } }
+@keyframes arrive { from { opacity: 0; translate: 0 28px; } }
+@keyframes set { to { transform: translateY(300px); background-color: #ff9a5c; } }
+@keyframes sink { to { transform: translateY(var(--sink)); } }
+@keyframes appear { to { opacity: var(--full, 1); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes pop { from { scale: 0; } 70% { scale: 1.25; } to { scale: 1; } }
+@keyframes fill { from { transform: scaleX(0); } }
+@keyframes stand { from { transform: translateY(70%); } }
+@keyframes fly { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sun { animation: rise 1.8s cubic-bezier(.16, 1, .3, 1) both; }
+  .scene .far { animation: hill 1.4s .1s cubic-bezier(.16, 1, .3, 1) both; }
+  .scene .mid { animation: hill 1.4s cubic-bezier(.16, 1, .3, 1) both; }
+  h1 span, .pitch > :not(h1) { animation: arrive .9s cubic-bezier(.16, 1, .3, 1) both; }
+  h1 span + span { animation-delay: .12s; }
+  .pitch > :not(h1) { animation-delay: .26s; }
+
+  @supports (animation-timeline: view()) {
+    .hero { view-timeline: --hero; --from: 0%; --to: 70%; }
+    .sun { animation: rise 1.8s cubic-bezier(.16, 1, .3, 1) both, set linear both; animation-timeline: auto, --hero; animation-range: normal, exit-crossing var(--from) exit-crossing var(--to); }
+    .scene .far, .scene .mid { animation: hill 1.4s cubic-bezier(.16, 1, .3, 1) both, sink linear both; animation-timeline: auto, --hero; animation-range: normal, exit-crossing 0% exit-crossing 100%; }
+    .scene .far { --sink: 46px; }
+    .scene .mid { --sink: 22px; }
+    .night, .stars { animation: appear linear both; animation-timeline: --hero; animation-range: exit-crossing var(--from) exit-crossing var(--to); }
+    .night { --full: .92; }
+    .stars { animation-range: exit-crossing calc(var(--from) + 20%) exit-crossing calc(var(--to) + 8%); }
+
+    .route { view-timeline: --route; --at: 12%; }
+    .three > :nth-child(2) .route { --at: 18%; }
+    .three > :nth-child(3) .route { --at: 24%; }
+    .route path { animation: draw linear both; animation-timeline: --route; animation-range: cover var(--at) cover calc(var(--at) + 24%); }
+    .route circle { animation: pop linear both; animation-timeline: --route; animation-range: cover calc(var(--at) + var(--i) * 24%) cover calc(var(--at) + var(--i) * 24% + 5%); }
+
+    .leg { view-timeline: --leg; --at: 14%; }
+    .step:nth-child(2) .leg { --at: 26%; }
+    .step:nth-child(3) .leg { --at: 38%; }
+    .leg i { animation: fill linear both; animation-timeline: --leg; animation-range: cover var(--at) cover calc(var(--at) + 12%); }
+    .leg::after { animation: pop linear both; animation-timeline: --leg; animation-range: cover calc(var(--at) - 5%) cover var(--at); }
+
+    .test { view-timeline: --test; }
+    .test .landmark { animation: stand linear both; animation-timeline: --test; animation-range: entry-crossing 45% entry-crossing 95%; }
+    .flight .reveal { animation: draw linear both; }
+    .flight .plane { animation: fly linear both; }
+    .flight .reveal, .flight .plane { animation-timeline: --test; animation-range: entry-crossing 55% entry-crossing 100%; }
+
+    @media (max-width: 760px) {
+      .hero { --from: 25%; --to: 85%; }
+      .three > * .route, .step:nth-child(n) .leg { --at: 14%; }
+    }
+  }
+  @supports (interpolate-size: allow-keywords) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: clip; transition: height .3s ease, content-visibility .3s allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+}
 </style>
 </head>
 <body>
 
 <header class="hero">
+  <div class="night"></div>
+  <svg class="stars" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMin slice" fill="#fff" aria-hidden="true"><circle cx="341" cy="85" r="1.9"/><circle cx="676" cy="32" r="1"/><circle cx="850" cy="282" r="1"/><circle cx="384" cy="306" r="1"/><circle cx="941" cy="267" r="1.2"/><circle cx="48" cy="52" r="1.9"/><circle cx="438" cy="43" r="1.2"/><circle cx="102" cy="290" r="1.9"/><circle cx="70" cy="431" r="1"/><circle cx="980" cy="122" r="1"/><circle cx="600" cy="307" r="1.9"/><circle cx="60" cy="121" r="1"/><circle cx="580" cy="447" r="1.2"/><circle cx="306" cy="222" r="1.2"/><circle cx="563" cy="68" r="1.4"/><circle cx="583" cy="425" r="1.2"/><circle cx="115" cy="305" r="1.2"/><circle cx="391" cy="57" r="1"/><circle cx="587" cy="38" r="1.2"/><circle cx="518" cy="356" r="1.9"/><circle cx="805" cy="168" r="1.9"/><circle cx="609" cy="240" r="1.4"/><circle cx="316" cy="135" r="1.2"/><circle cx="725" cy="407" r="1.2"/><circle cx="93" cy="302" r="1.4"/><circle cx="547" cy="261" r="1.4"/><circle cx="756" cy="237" r="1.4"/><circle cx="633" cy="45" r="1"/><circle cx="534" cy="222" r="1.2"/><circle cx="785" cy="183" r="1.2"/><circle cx="965" cy="258" r="1.9"/><circle cx="50" cy="350" r="1"/><circle cx="792" cy="293" r="1.4"/><circle cx="358" cy="363" r="1.4"/><circle cx="618" cy="262" r="1.9"/><circle cx="80" cy="438" r="1"/><circle cx="977" cy="146" r="1.9"/><circle cx="723" cy="348" r="1"/><circle cx="72" cy="382" r="1.4"/><circle cx="672" cy="303" r="1.9"/><circle cx="301" cy="374" r="1.9"/><circle cx="918" cy="350" r="1.4"/><circle cx="33" cy="244" r="1.4"/><circle cx="182" cy="320" r="1"/><circle cx="515" cy="38" r="1.2"/><circle cx="796" cy="155" r="1.2"/><circle cx="766" cy="134" r="1.9"/><circle cx="410" cy="454" r="1.9"/><circle cx="92" cy="93" r="1.9"/><circle cx="421" cy="289" r="1.4"/><circle cx="914" cy="78" r="1.9"/><circle cx="894" cy="289" r="1.4"/><circle cx="733" cy="220" r="1.4"/><circle cx="709" cy="460" r="1.9"/></svg>
   <div class="sun"></div>
   <svg class="scene" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 596C260 560 420 588 640 574S900 540 1000 552V700H0Z" fill="#a07698"/>
-    <path d="M0 640C220 616 480 634 700 620S920 604 1000 606V700H0Z" fill="#77577f"/>
+    <path class="far" d="M0 596C260 560 420 588 640 574S900 540 1000 552V800H0Z" fill="#a07698"/>
+    <path class="mid" d="M0 640C220 616 480 634 700 620S920 604 1000 606V800H0Z" fill="#77577f"/>
     <path d="M0 684C260 664 520 676 740 666S940 656 1000 658V700H0Z" fill="#4b3a64"/>
   </svg>
   <div class="wrap">
@@ -139,9 +225,9 @@ footer a { color: #fff; display: inline-flex; align-items: center; min-height: 4
     <div class="wrap">
       <h2>For the time you actually have</h2>
       <div class="three">
-        <div><h3>A few free hours</h3><p>A layover, a cruise stop or an afternoon after work. Four hours in a new city? Here’s your day.</p></div>
-        <div><h3>A weekend away</h3><p>Skip the evening of tabs, lists and maps. Make a plan for Saturday, then another for Sunday.</p></div>
-        <div><h3>A big vacation</h3><p>Plan each day before you go. Save a day and the next one in that city can skip the sights you’ve already planned.</p></div>
+        <div><svg class="route" viewBox="0 0 300 96" aria-hidden="true"><path pathLength="1" d="M12 80C40 80 40 24 72 24S104 66 136 60S160 80 120 84S40 92 12 80"/><circle class="start" cx="12" cy="80" r="7" style="--i:0"/><circle cx="72" cy="24" r="7" style="--i:0.3"/><circle cx="136" cy="60" r="7" style="--i:0.62"/></svg><h3>A few free hours</h3><p>A layover, a cruise stop or an afternoon after work. Four hours in a new city? Here’s your day.</p></div>
+        <div><svg class="route" viewBox="0 0 300 96" aria-hidden="true"><path pathLength="1" d="M12 80C36 80 30 20 62 20S92 58 118 48S130 84 96 84S36 90 12 80"/><path pathLength="1" d="M12 80C60 100 150 92 164 62S178 16 206 22S238 70 206 78S70 104 12 80"/><circle class="start" cx="12" cy="80" r="7" style="--i:0"/><circle cx="62" cy="20" r="7" style="--i:0.3"/><circle cx="118" cy="48" r="7" style="--i:0.55"/><circle cx="164" cy="62" r="7" style="--i:0.4"/><circle cx="206" cy="22" r="7" style="--i:0.6"/></svg><h3>A weekend away</h3><p>Skip the evening of tabs, lists and maps. Make a plan for Saturday, then another for Sunday.</p></div>
+        <div><svg class="route" viewBox="0 0 300 96" aria-hidden="true"><path pathLength="1" d="M12 80C36 80 30 24 56 22S82 62 108 54S128 14 154 20S172 74 200 66S220 18 246 24S262 70 288 62"/><circle class="start" cx="12" cy="80" r="7" style="--i:0"/><circle cx="56" cy="22" r="7" style="--i:0.18"/><circle cx="108" cy="54" r="7" style="--i:0.36"/><circle cx="154" cy="20" r="7" style="--i:0.52"/><circle cx="200" cy="66" r="7" style="--i:0.7"/><circle cx="246" cy="24" r="7" style="--i:0.86"/><circle cx="288" cy="62" r="7" style="--i:1"/></svg><h3>A big vacation</h3><p>Plan each day before you go. Save a day and the next one in that city can skip the sights you’ve already planned.</p></div>
       </div>
     </div>
   </section>
@@ -151,15 +237,15 @@ footer a { color: #fff; display: inline-flex; align-items: center; min-height: 4
       <h2>From a city name to a full day</h2>
       <div class="three">
         <div class="step">
-          <div><h3>Say how long you have</h3><p>Choose from 1 to 24 hours, where you start, and whether you’ll walk, drive or take public transport.</p></div>
+          <div><div class="leg"><i></i></div><h3>Say how long you have</h3><p>Choose from 1 to 24 hours, where you start, and whether you’ll walk, drive or take public transport.</p></div>
           <img class="phone" src="images/plan.webp" width="760" height="1551" loading="lazy" alt="The planning form: Barcelona, starting at the cruise terminal, six hours, driving, with Return to start turned on.">
         </div>
         <div class="step">
-          <div><h3>See every stop timed</h3><p>Famous sights come first. Reorder or remove stops, or change how long you stay, and the plan updates.</p></div>
+          <div><div class="leg"><i></i></div><h3>See every stop timed</h3><p>Famous sights come first. Reorder or remove stops, or change how long you stay, and the plan updates.</p></div>
           <img class="phone" src="images/stops.webp" width="760" height="1551" loading="lazy" alt="The day as a list: five stops with visit times and driving times, five hours and 26 minutes in total, 34 minutes left.">
         </div>
         <div class="step">
-          <div><h3>Follow it there and back</h3><p>Get turn-by-turn directions when walking or driving. The plan can keep time for the trip back to your port, airport or hotel.</p></div>
+          <div><div class="leg"><i></i></div><h3>Follow it there and back</h3><p>Get turn-by-turn directions when walking or driving. The plan can keep time for the trip back to your port, airport or hotel.</p></div>
           <img class="phone" src="images/directions.webp" width="760" height="1551" loading="lazy" alt="Directions on the map, with the next turn at the top and the cruise terminal as the final stop.">
         </div>
       </div>
@@ -180,7 +266,12 @@ footer a { color: #fff; display: inline-flex; align-items: center; min-height: 4
   </section>
 
   <section class="test" id="test">
-    <img class="tower" src="images/tower.webp" width="640" height="640" loading="lazy" alt="">
+    <svg class="flight" viewBox="0 0 600 310" aria-hidden="true">
+      <mask id="flown" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="320"><path class="reveal" pathLength="1" d="M10 300C120 300 190 190 300 120S500 40 590 30"/></mask>
+      <path class="trail" mask="url(#flown)" d="M10 300C120 300 190 190 300 120S500 40 590 30"/>
+      <path class="plane" d="M26 0C26-3 21-4.500 15-4.500H7L-5-22H-11L-4-4.500H-14L-20-11H-25L-21 0L-25 11H-20L-14 4.500H-4L-11 22H-5L7 4.500H15C21 4.500 26 3 26 0Z"/>
+    </svg>
+    <img class="landmark" src="images/tower.webp" width="640" height="640" loading="lazy" alt="">
     <svg class="hills" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C260 8 520 48 740 22S940 6 1000 14V100H0Z" fill="#77577f"/><path d="M0 74C260 46 520 78 740 56S940 40 1000 46V100H0Z" fill="#2a1f3b"/></svg>
     <div class="wrap">
       <h2>Going somewhere soon?</h2>
