@@ -1,5 +1,5 @@
 ---
-title: TravelPlanner Photo Credits
+title: Rondmere Photo Credits
 permalink: /credits.html
 ---
 
@@ -15,7 +15,7 @@ permalink: /credits.html
 
 # Photo Credits
 
-These Wikimedia Commons photos appear in the App Store screenshots of **TravelPlanner: Day Trips**. The app crops and resizes them. The photographers do not endorse the app.
+These Wikimedia Commons photos appear in the App Store screenshots of **Rondmere: City Day Planner**. The app crops and resizes them. The photographers do not endorse the app.
 
 - **Colosseum, Rome:** [photo](https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg) by FeaturedPics, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
 - **Big Ben, London:** [photo](https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg) by Christian David, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)

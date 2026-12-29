@@ -1,5 +1,5 @@
 ---
-title: TravelPlanner Privacy Policy
+title: Rondmere Privacy Policy
 permalink: /privacy.html
 ---
 
@@ -12,11 +12,11 @@ permalink: /privacy.html
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-# TravelPlanner Privacy Policy
+# Rondmere Privacy Policy
 
-**Effective date:** December 27, 2026
+**Effective date:** December 29, 2026
 
-TravelPlanner ("the app") is a day-trip planner for iPhone. This policy explains what data the app handles and why. The short version: **the app has no accounts, no ads, no analytics, and no tracking, and the developer operates no servers that receive your data.**
+Rondmere ("the app") is a day-trip planner for iPhone. This policy explains what data the app handles and why. The short version: **the app has no accounts, no ads, no analytics, and no tracking, and the developer operates no servers that receive your data.**
 
 ## Location
 
