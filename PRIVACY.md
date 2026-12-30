@@ -14,7 +14,7 @@ permalink: /privacy.html
 
 # Rondmere Privacy Policy
 
-**Effective date:** December 29, 2026
+**Effective date:** December 30, 2026
 
 Rondmere ("the app") is a day-trip planner for iPhone. This policy explains what data the app handles and why. The short version: **the app has no accounts, no ads, no analytics, and no tracking, and the developer operates no servers that receive your data.**
 
@@ -78,4 +78,4 @@ If this policy changes, the updated version will be published at this URL with a
 
 ## Contact
 
-Questions about this policy or your data: **[luisgbapple@hotmail.com](mailto:luisgbapple@hotmail.com)**
+Questions about this policy or your data: **[hello@rondmere.com](mailto:hello@rondmere.com)**

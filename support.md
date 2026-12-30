@@ -19,7 +19,7 @@ permalink: /support.html
 
 ## Contact
 
-For help, bug reports, or feature requests, email: **[luisgbapple@hotmail.com](mailto:luisgbapple@hotmail.com)**
+For help, bug reports, or feature requests, email: **[hello@rondmere.com](mailto:hello@rondmere.com)**
 
 ## Reporting a bug
 
