@@ -1,19 +1,20 @@
-/* Moves the film with the page and shows a label at every stop.
+/* Moves the film with the page and shows each stop's name in the same letters as the time.
    pins.js holds, for both films, when each stop is on screen and the outline of its building,
-   so a label is only shown where it doesn't cover the stop. Nothing here loads from another site. */
+   so a name is only shown where it doesn't cover the stop. Nothing here loads from another site. */
 (() => {
   const root = document.documentElement, $ = id => document.getElementById(id);
   if (!root.classList.contains('film')) return;
   const FRAMES = 1200, PART = 150, FPS = 30, BANDS = 16, STEP = 3;
   const NAMES = ['gothic', 'cathedral', 'batllo', 'pedrera', 'sagrada'];
   const stops = [...document.querySelectorAll('.stops li')].map((li, i) => ({
-    key: NAMES[i], name: li.querySelector('h3').textContent, visit: li.dataset.visit, next: li.dataset.next, drive: li.dataset.drive
+    key: NAMES[i], name: li.querySelector('h3').textContent, visit: li.dataset.visit
   }));
-  const tour = $('tour'), stage = $('stage'), film = $('film'), title = $('title'), counter = $('counter'), label = $('label'), end = $('end');
+  const tour = $('tour'), stage = $('stage'), film = $('film'), title = $('title'), counter = $('counter'), label = $('stop'), end = $('end'), route = $('route'), dots = [...route.querySelectorAll('b')];
+  const DAY = 360, reach = [17, 65, 101, 160, 248, 326], leave = [62, 90, 146, 239, 308]; // minutes from the ship
   const ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
-  let set, parts = [], shown = null, W = 0, H = 0, box, places = [], clock = [], scroll = [], total = 0;
+  let set, parts = [], shown = null, W = 0, H = 0, box, places = [], time, clock = [], scroll = [], total = 0;
 
   /* ---- Film parts: fetched nearest first, and only the ones around the visitor keep a decoder ---- */
   const makeParts = () => {
@@ -77,10 +78,7 @@
   const toFrame = t => { const x = t * total; let a = 0, b = FRAMES - 1; while (b - a > 1) { const m = (a + b) >> 1; scroll[m] <= x ? a = m : b = m; } return a + (x - scroll[a]) / (scroll[b] - scroll[a]); };
 
   /* ---- Labels: choose the place where the stop stays uncovered the longest ---- */
-  const fill = s => {
-    $('lk').textContent = `Stop ${stops.indexOf(s) + 1} of ${stops.length}`; $('ln').textContent = s.name;
-    $('lv').textContent = s.visit; $('lt').textContent = s.next; $('ld').textContent = s.drive;
-  };
+  const fill = s => { $('stop-name').textContent = s.name.replace(' - ', '\u00a0- '); $('stop-visit').textContent = `Visit ${s.visit}`; };
   const covers = (r, rows, gap) => {
     for (let i = 0; i < BANDS; i++) {
       const b = rows[i]; if (!b) continue;
@@ -91,10 +89,11 @@
   };
   const place = s => {
     const P = FILM[set][s.key]; fill(s);
-    const w = label.offsetWidth, h = label.offsetHeight, side = clamp(12, W * .025, 56), top = $('nav').offsetHeight + 8, low = H - h - clamp(18, H * .035, 40);
-    const spots = [];
-    if (set === 'tall') spots.push({ x: (W - w) / 2, y: low });
-    else for (let y = top; y <= low; y += 20) spots.push({ x: W - w - side, y }, { x: side, y });
+    label.style.left = label.style.transform = ''; // measure and start from the place the CSS gives it
+    // The letters are narrower than their box when a name takes two lines.
+    const lines = [...label.children].flatMap(e => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; });
+    const w = Math.ceil(Math.max(...lines.map(q => q.right)) - label.getBoundingClientRect().left), h = label.offsetHeight, x = label.offsetLeft, y = label.offsetTop;
+    const spots = set === 'tall' ? [{ x, y }] : [{ x, y }, { x: W - w - x, y }];
     let best = null;
     for (const q of spots) {
       const r = { ...q, w, h }; let run = 0, a = 0, clear = [0, 0]; // longest clear run: start and length
@@ -102,8 +101,8 @@
         if (covers(r, rows, 14)) { run = 0; return; }
         if (!run) a = i; run++; if (run > clear[1]) clear = [a, run];
       });
-      // On the right when that gives enough time to read: Casa Batlló's neighbour on the left looks like a stop too.
-      const n = P.box.length, score = clear[1] + (q.x > W / 2 && clear[1] > n * .4 ? n : 0);
+      // Casa Batlló's neighbour on the left looks like a stop too, so its name goes on the right when that gives enough time to read.
+      const n = P.box.length, score = clear[1] + (s.key === 'batllo' && q.x > x && clear[1] > n * .4 ? n : 0);
       if (clear[1] && (!best || score > best.score)) best = { ...r, score, a: P.from + clear[0] * STEP, b: Math.min(P.from + P.n - 1, P.from + (clear[0] + clear[1] - 1) * STEP + (clear[0] + clear[1] === n ? STEP : 0)) };
     }
     return best && best.b - best.a >= 9 ? { ...best, s, P } : null;
@@ -115,10 +114,11 @@
     const A = set === 'tall' ? 9 / 16 : 16 / 9, w = Math.max(W, H * A), h = w / A;
     box = { w, h, x: (W - w) / 2, y: (H - h) * (set === 'tall' ? .4 : 0) };
     places = stops.map(place); card = -1;
+    time = { x: counter.offsetLeft, y: counter.offsetTop, w: counter.offsetWidth, h: counter.offsetHeight };
     const t = FILM[set], at = (k, e) => e ? t[k].from + t[k].n - 1 : t[k].from;
-    clock = [[150, 0], [at('gothic'), 17], [at('gothic', 1), 62], [at('cathedral'), 65], [at('cathedral', 1), 90], [at('batllo'), 101], [at('batllo', 1), 146], [at('pedrera'), 160], [at('pedrera', 1), 239], [at('sagrada'), 248], [at('sagrada', 1), 308], [1140, 326]];
+    clock = [[150, 0], ...NAMES.flatMap((k, i) => [[at(k), reach[i]], [at(k, 1), leave[i]]]), [1140, reach[5]]];
   };
-  const minutes = f => { if (f <= clock[0][0]) return 0; for (let i = 1; i < clock.length; i++) if (f <= clock[i][0]) { const [a, b] = [clock[i - 1], clock[i]]; return a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0]); } return 326; };
+  const minutes = f => { if (f <= clock[0][0]) return 0; for (let i = 1; i < clock.length; i++) if (f <= clock[i][0]) { const [a, b] = [clock[i - 1], clock[i]]; return a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0]); } return reach[5]; };
 
   const show = (e, o, y = 0) => { e.style.opacity = o; e.style.transform = y ? `translateY(${y}px)` : ''; e.style.visibility = o < .01 ? 'hidden' : 'visible'; };
   let cur = -1, last = 0, card = -1, alive = true;
@@ -136,21 +136,25 @@
     const f = shown?.v ? frameOf(shown) : want;
     film.classList.toggle('ready', !!shown);
     const a = 1 - ease(28, 78, want), e = ease(1150, 1184, want); show(title, a, -(1 - a) * 40); show(end, e, (1 - e) * 36);
-    const m = Math.round(minutes(want)), hh = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
+    const m = Math.round(minutes(f)), hh = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
     for (const n of document.querySelectorAll('[data-h]')) n.textContent = hh;
     for (const n of document.querySelectorAll('[data-m]')) n.textContent = mm;
-    $('used').style.transform = `scaleX(${m / 360})`;
+    $('used').style.transform = `scaleX(${minutes(f) / DAY})`;
+    dots.forEach((d, i) => { const on = minutes(f) >= reach[i]; d.classList.toggle('on', on); d.classList.toggle('now', on && (i === stops.length || minutes(f) <= leave[i])); });
     const n = places.findIndex(p => p && f >= p.a && f <= p.b), p = places[n];
     let o = 0;
     if (p) {
-      if (n !== card) { card = n; fill(p.s); label.style.left = `${p.x}px`; label.style.top = `${p.y}px`; }
+      if (n !== card) { card = n; fill(p.s); label.style.left = `${p.x}px`; }
       const edge = Math.min(5, (p.b - p.a) / 4); o = ease(p.a - .01, p.a + edge, f) * (1 - ease(p.b - edge, p.b + .01, f));
     }
     show(label, o);
-    const c = ease(140, 175, want) * (1 - ease(1112, 1140, want)) * (1 - o); show(counter, c);
+    const c = ease(140, 175, want) * (1 - ease(1112, 1140, want)) * (1 - o); show(counter, hides(f) ? 0 : c); show(route, ease(140, 175, want));
   };
+  // The time also steps aside while it would cover a stop.
+  const hides = f => NAMES.some(k => { const P = FILM[set][k], i = f - P.from; return i >= 0 && i < P.n && covers(time, P.box[Math.min(P.box.length - 1, Math.round(i / STEP))], 0); });
   const stop = () => { alive = false; parts.forEach(p => { p.dead = true; drop(p); }); tour.style.height = ''; root.classList.remove('film'); };
 
+  dots.forEach((d, i) => { d.style.left = `${reach[i] / DAY * 100}%`; });
   layout();
   let wait; addEventListener('resize', () => { if (!alive) return; clearTimeout(wait); wait = setTimeout(() => { if (stage.clientWidth !== W || Math.abs(stage.clientHeight - H) > 2) layout(); }, 120); });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches) stop(); });
