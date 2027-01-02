@@ -1,5 +1,5 @@
 ---
-title: Rondmere Photo Credits
+title: Rondmere Credits
 permalink: /credits.html
 ---
 
@@ -13,7 +13,17 @@ permalink: /credits.html
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-# Photo Credits
+# Credits
+
+## Film on the website
+
+The film of Barcelona on the home page is a computer-made picture, rendered in [Blender](https://www.blender.org) for Rondmere. It is not footage and not part of the app. Buildings are simplified, and the ships in the port are invented.
+
+Streets, buildings and coastline are based on map data [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/).
+
+The film shows landmarks as part of the city. Their owners and managers do not sponsor or endorse Rondmere.
+
+## Photos
 
 These Wikimedia Commons photos appear in the App Store screenshots of **Rondmere: City Day Planner** and in the app images on this website. The app crops and resizes them. The photographers do not endorse the app.
 
