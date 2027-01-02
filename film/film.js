@@ -65,6 +65,53 @@
     }
   };
 
+  /* ---- The dot: a white disc lying on the road at the tip of the line. It is drawn here, not filmed, so it goes on winking when the film rests.
+     Each frame has its place, its size, the camera's zoom and tilt, and a small picture of what stands in front of it. ---- */
+  const canvas = $('dot'), pen = canvas.getContext('2d'), TILE = [96, 64, 32], REACH = 3.5 * 1.12, WINK = 2600;
+  let dot = null;
+  const loadDot = () => {
+    const d = dot = { rows: null, half: 0, img: new Image() };
+    d.img.src = `film/dot-${set}.webp`;
+    Promise.all([fetch(`film/dot-${set}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status)), d.img.decode()])
+      .then(([rows]) => { d.half = Math.max(...rows.map(q => q[5] < 0 ? 0 : REACH * q[2] * q[3] / 1e9)); d.rows = rows; sizeDot(); }).catch(() => {});
+  };
+  const sizeDot = () => {
+    if (!dot?.rows) return;
+    const w = Math.ceil(dot.half * box.w) * 2, h = Math.ceil(w * TILE[1] / TILE[0]), k = Math.min(2, devicePixelRatio || 1);
+    dot.w = w; dot.h = h; dot.k = k; canvas.width = w * k; canvas.height = h * k; canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+  };
+  const drawDot = (f, now) => {
+    const q = dot?.rows?.[f], on = q && q[5] >= 0;
+    canvas.style.visibility = on ? 'visible' : 'hidden';
+    if (!on) return;
+    const x = q[0] / 20000, y = q[1] / 20000, K = q[2] / 1e5, g = q[3] / 1e4, s = q[4] / 1e4, c = Math.sqrt(1 - s * s), A = box.w / box.h;
+    const px = box.x + x * box.w, py = box.y + y * box.h;
+    canvas.style.transform = `translate(${px - dot.w / 2}px, ${py - dot.h / 2}px)`;
+    // A circle on the road (radius r, height h, both in dot sizes) as the film's camera sees it.
+    const circle = (r, h) => {
+      for (let i = 0; i <= 48; i++) {
+        const a = i / 24 * Math.PI, u = r * Math.cos(a), v = r * Math.sin(a), d = 1 + K * (v * c - h * s);
+        const X = ((x - .5 + K * g * u) / d + .5) * box.w + box.x - px, Y = (.5 - (.5 - y + K * g * A * (v * s + h * c)) / d) * box.h + box.y - py;
+        i ? pen.lineTo(X, Y) : pen.moveTo(X, Y);
+      }
+      pen.closePath();
+    };
+    const fill = (style, alpha, path, rule = 'nonzero') => { pen.fillStyle = style; pen.globalAlpha = alpha; pen.beginPath(); path(); pen.fill(rule); };
+    const cut = path => { pen.globalCompositeOperation = 'destination-out'; fill('#000', 1, path); pen.globalCompositeOperation = 'source-over'; };
+    const p = now % WINK / WINK, wink = .5 + .5 * Math.cos(2 * Math.PI * p), R = 1 + 2.3 * p, high = .13;
+    pen.setTransform(dot.k, 0, 0, dot.k, dot.w * dot.k / 2, dot.h * dot.k / 2);
+    pen.globalCompositeOperation = 'source-over'; pen.clearRect(-dot.w, -dot.h, dot.w * 2, dot.h * 2);
+    for (const r of [1.5, 1.38, 1.26, 1.14]) fill('#0c101e', .14, () => circle(r, 0));
+    for (const b of [.14, .09, .045]) fill('#fff', (1 - p) ** 1.3 * .42, () => { circle(R + b, 0); circle(Math.max(.01, R - b), 0); }, 'evenodd');
+    const body = () => { for (let i = 0; i <= 6; i++) circle(1, high * i / 6); }, top = () => circle(1, high);
+    cut(body); fill('#96a0b6', .55 + .45 * wink, body);
+    cut(top); fill('#fff', .35 + .65 * wink, top);
+    // Keep only what nothing stands in front of.
+    const hx = REACH * K * g * box.w, hy = hx * TILE[1] / TILE[0], i = q[5];
+    pen.globalAlpha = 1; pen.globalCompositeOperation = 'destination-in';
+    pen.drawImage(dot.img, i % TILE[2] * TILE[0] + .5, Math.floor(i / TILE[2]) * TILE[1] + .5, TILE[0] - 1, TILE[1] - 1, -hx, -hy, hx * 2, hy * 2);
+  };
+
   /* ---- Scroll: the film slows down at each stop ---- */
   const makeScroll = () => {
     const w = new Float32Array(FRAMES).fill(1.5), P = FILM[set];
@@ -109,11 +156,11 @@
   };
   const layout = () => {
     const was = set; W = stage.clientWidth; H = stage.clientHeight; set = H > W ? 'tall' : 'wide';
-    if (set !== was) { stage.dataset.set = set; makeParts(); makeScroll(); }
+    if (set !== was) { stage.dataset.set = set; makeParts(); makeScroll(); loadDot(); }
     // Same crop as the CSS: the wide film keeps its top edge, where the towers are.
     const A = set === 'tall' ? 9 / 16 : 16 / 9, w = Math.max(W, H * A), h = w / A;
     box = { w, h, x: (W - w) / 2, y: (H - h) * (set === 'tall' ? .4 : 0) };
-    places = stops.map(place); card = -1;
+    sizeDot(); places = stops.map(place); card = -1;
     time = { x: counter.offsetLeft, y: counter.offsetTop, w: counter.offsetWidth, h: counter.offsetHeight };
     const t = FILM[set], at = (k, e) => e ? t[k].from + t[k].n - 1 : t[k].from;
     clock = [[150, 0], ...NAMES.flatMap((k, i) => [[at(k), reach[i]], [at(k, 1), leave[i]]]), [1140, reach[5]]];
@@ -134,7 +181,7 @@
     const want = toFrame(cur); seek(want);
     // Labels follow the picture that is really on screen, not the scroll position.
     const f = shown?.v ? frameOf(shown) : want;
-    film.classList.toggle('ready', !!shown);
+    film.classList.toggle('ready', !!shown); drawDot(shown || want < 1 ? Math.floor(f) : -1, now);
     const a = 1 - ease(28, 78, want), e = ease(1150, 1184, want); show(title, a, -(1 - a) * 40); show(end, e, (1 - e) * 36);
     const m = Math.round(minutes(f)), hh = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
     for (const n of document.querySelectorAll('[data-h]')) n.textContent = hh;
@@ -147,8 +194,9 @@
       if (n !== card) { card = n; fill(p.s); label.style.left = `${p.x}px`; }
       const edge = Math.min(5, (p.b - p.a) / 4); o = ease(p.a - .01, p.a + edge, f) * (1 - ease(p.b - edge, p.b + .01, f));
     }
-    show(label, o);
-    const c = ease(140, 175, want) * (1 - ease(1112, 1140, want)) * (1 - o); show(counter, hides(f) ? 0 : c); show(route, ease(140, 175, want));
+    // One after the other, so the time and the name never lie on top of each other.
+    show(label, Math.max(0, 2 * o - 1));
+    const c = ease(140, 175, want) * (1 - ease(1112, 1140, want)) * Math.max(0, 1 - 2 * o); show(counter, hides(f) ? 0 : c); show(route, ease(140, 175, want));
   };
   // The time also steps aside while it would cover a stop.
   const hides = f => NAMES.some(k => { const P = FILM[set][k], i = f - P.from; return i >= 0 && i < P.n && covers(time, P.box[Math.min(P.box.length - 1, Math.round(i / STEP))], 0); });

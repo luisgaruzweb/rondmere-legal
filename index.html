@@ -62,6 +62,7 @@ a { color: var(--link); }
   .stage { background: #2b2735 url(film/start-tall.webp) 50% 40% / cover; }
   #film video { object-position: 50% 40%; }
 }
+#dot { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
 .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(12, 9, 20, .34), transparent 17%), linear-gradient(transparent 62%, rgba(12, 9, 20, .5)); }
 .stage nav { position: absolute; inset: 0 0 auto; z-index: 4; display: flex; align-items: center; gap: 4px 26px; padding: 16px var(--side); }
 nav a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; text-shadow: 0 1px 10px rgba(12, 9, 20, .5); }
@@ -81,6 +82,7 @@ h1 span { display: block; }
 .num small { font-size: .34em; letter-spacing: -.01em; margin: 0 .5em 0 .14em; font-weight: 600; }
 .counter, .stop { position: absolute; left: var(--side); bottom: var(--foot); z-index: 2; text-shadow: 0 1px 3px rgba(12, 9, 20, .5), 0 2px 24px rgba(12, 9, 20, .6); }
 .counter::before, .stop::before { content: ""; position: absolute; z-index: -1; inset: -50px -60px -60px calc(-1 * var(--side)); background: radial-gradient(closest-side, rgba(12, 9, 20, .5), transparent); pointer-events: none; }
+.stop::before { inset: -90px -120px -90px calc(-1 * var(--side)); background: radial-gradient(closest-side, rgba(12, 9, 20, .66), transparent); }
 .counter p, .stop p { margin-top: 10px; font-size: clamp(1rem, 1.3vw, 1.25rem); font-weight: 550; }
 .stop { width: max-content; max-width: 27vw; }
 .stop .n { margin: 0; font: 650 clamp(1.5rem, 3.4vw, 4.6rem)/.98 var(--display); letter-spacing: -.04em; text-wrap: balance; }
@@ -94,8 +96,8 @@ h1 span { display: block; }
 .route-line b.on { background: var(--sun); border-color: var(--sun); }
 .counter { transition: opacity .25s, visibility .25s; }
 .route-line b.now { transform: scale(1.5); }
-.stop, .counter, .end, .route-line, #film { display: none; }
-.film .stop, .film .counter, .film .end, .film .route-line, .film #film { display: block; }
+.stop, .counter, .end, .route-line, #film, #dot { display: none; }
+.film .stop, .film .counter, .film .end, .film .route-line, .film #film, .film #dot { display: block; }
 .film .tour { height: 2300vh; }
 .film .stage { position: sticky; top: 0; }
 .film .stop, .film .counter, .film .end, .film .route-line { opacity: 0; visibility: hidden; }
@@ -157,6 +159,7 @@ footer p + p { margin-top: 10px; }
 @media (max-width: 1100px) and (orientation: landscape) { .stage nav { column-gap: 15px; } }
 @media (max-height: 520px) and (orientation: landscape) {
   h1, .end h2 { font-size: 2.7rem; } .title p, .end p { margin-top: 10px; } .title .button { margin-top: 12px; min-height: 44px; } .title .note { display: none; }
+  .shade { background: linear-gradient(rgba(12, 9, 20, .34), transparent 24%), linear-gradient(transparent 34%, rgba(12, 9, 20, .68) 78%); }
   .stage { min-height: 0; } nav .wide { display: none; } .counter .num { font-size: 2.9rem; } .counter p, .stop p { margin-top: 4px; } .stage nav { padding-block: 8px; }
 }
 
@@ -189,6 +192,7 @@ footer p + p { margin-top: 10px; }
 <header class="tour" id="tour">
   <div class="stage" id="stage">
     <div id="film" aria-hidden="true"></div>
+    <canvas id="dot" aria-hidden="true"></canvas>
     <div class="shade"></div>
     <nav id="nav" aria-label="Main">
       <a class="brand" href="./"><img src="images/icon.png" width="36" height="36" alt="">Rondmere</a>
