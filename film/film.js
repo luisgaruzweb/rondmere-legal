@@ -9,7 +9,7 @@
   const stops = [...document.querySelectorAll('.stops li')].map((li, i) => ({
     key: NAMES[i], name: li.querySelector('h3').textContent, visit: li.dataset.visit
   }));
-  const tour = $('tour'), stage = $('stage'), film = $('film'), title = $('title'), counter = $('counter'), label = $('stop'), end = $('end'), route = $('route'), dots = [...route.querySelectorAll('circle')], legs = [...$('gold').children], hint = $('hint'), past = $('past');
+  const tour = $('tour'), stage = $('stage'), film = $('film'), title = $('title'), counter = $('counter'), label = $('stop'), end = $('end'), route = $('route'), here = $('here'), dots = [...route.querySelectorAll('circle:not(.here)')], legs = [...$('gold').children], hint = $('hint'), past = $('past');
   const reach = [17, 65, 101, 160, 248, 326], leave = [62, 90, 146, 239, 308]; // minutes from the ship
   const ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
@@ -251,9 +251,11 @@
     const m = Math.round(minutes(f)), hh = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
     for (const n of document.querySelectorAll('[data-h]')) n.textContent = hh;
     for (const n of document.querySelectorAll('[data-m]')) n.textContent = mm;
-    // Gold follows the travel and rests at each stop.
-    legs.forEach((l, i) => { const from = i ? leave[i - 1] : 0, g = clamp(0, (minutes(f) - from) / (reach[i] - from), 1); l.style.strokeDashoffset = 1 - g; l.style.visibility = g ? 'inherit' : 'hidden'; });
-    dots.forEach((d, i) => { const on = minutes(f) >= reach[i]; d.classList.toggle('on', on); d.classList.toggle('now', on && (i === stops.length || minutes(f) <= leave[i])); });
+    // Gold follows the travel and rests at each stop, and the gold dot is where you are.
+    let spot = [legs[0], 0];
+    legs.forEach((l, i) => { const from = i ? leave[i - 1] : 0, g = clamp(0, (minutes(f) - from) / (reach[i] - from), 1); l.style.strokeDashoffset = 1 - g; l.style.visibility = g ? 'inherit' : 'hidden'; if (g) spot = [l, g]; });
+    const q = spot[0].getPointAtLength(spot[1] * spot[0].getTotalLength()); here.setAttribute('cx', q.x); here.setAttribute('cy', q.y);
+    dots.forEach((d, i) => d.classList.toggle('on', minutes(f) >= reach[i]));
     const n = racing ? -1 : places.findIndex(p => p && f >= p.a && f <= p.b), p = places[n];
     let o = 0;
     if (p) {

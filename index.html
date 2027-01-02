@@ -33,7 +33,7 @@
   --sun: #ffd486;
   --side: clamp(20px, 4vw, 56px);
   --foot: clamp(60px, 8vh, 76px);
-  --map: clamp(56px, min(8.4vw, 15vh), 120px);
+  --map: clamp(44px, min(6.4vw, 11.4vh), 92px);
   --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 *, ::before, ::after { box-sizing: border-box; min-width: 0; }
@@ -94,21 +94,22 @@ h1 span { display: block; }
 .counter p, .stop p { margin-top: 10px; font-size: clamp(1rem, 1.3vw, 1.25rem); font-weight: 550; }
 .stop { width: max-content; max-width: 27vw; }
 .stop .n { margin: 0; font: 650 clamp(1.5rem, 3.4vw, 4.6rem)/.98 var(--display); letter-spacing: -.04em; text-wrap: balance; }
-.stage[data-set="tall"] { --map: clamp(64px, 21.4vw, 96px); }
+.stage[data-set="tall"] { --map: clamp(50px, 16.4vw, 76px); }
 .stage[data-set="tall"] .stop { max-width: calc(100% - 2 * var(--side) - var(--map) - 14px); }
 .stage[data-set="tall"] .stop .n { font-size: clamp(1.6rem, 9vw, 3.4rem); }
 
-/* The day as a small map, simplified like a metro map: five stops, and a ring for the ship. */
-.map { position: absolute; right: var(--side); bottom: var(--foot); width: var(--map); height: calc(var(--map) * 1.25); pointer-events: none; }
+/* The day as a small map, north up, from the real route: five stops, and a ring for the ship.
+   The road to the port is shortened, and the detour to the first two stops is wider than in the city. */
+.map { position: absolute; right: var(--side); bottom: var(--foot); width: var(--map); height: calc(var(--map) * 1.677); pointer-events: none; }
 .map::before { content: ""; position: absolute; z-index: 1; inset: -45% -60%; background: radial-gradient(closest-side, rgba(12, 9, 20, .48), rgba(12, 9, 20, .3) 55%, transparent); }
 .map svg { display: block; position: relative; z-index: 3; width: 100%; height: 100%; overflow: visible; }
-.map path { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.map .gold path { stroke: var(--sun); stroke-width: 2.6; stroke-dasharray: 1 2; stroke-dashoffset: 1; visibility: hidden; }
-.map circle { fill: #fff; transform-box: fill-box; transform-origin: center; transition: transform .25s, fill .25s, stroke .25s; }
-.map .ship { fill: #2c2040; stroke: #fff; stroke-width: 2.2; }
+.map path { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.map .gold path { stroke: var(--sun); stroke-width: 2; stroke-dasharray: 1 2; stroke-dashoffset: 1; visibility: hidden; }
+.map circle { fill: #fff; transform-box: fill-box; transform-origin: center; transition: fill .25s, stroke .25s; }
+.map .ship { fill: #2c2040; stroke: #fff; stroke-width: 1.8; }
 .map .on { fill: var(--sun); }
 .map .ship.on { stroke: var(--sun); }
-.map .now { transform: scale(1.5); }
+.map .here { fill: var(--sun); stroke: #fff; stroke-width: 1.5; transition: none; }
 /* Below the letters: how to start the film, and the way past it. */
 .hint, .past { position: absolute; bottom: calc((var(--foot) - 44px) / 2); z-index: 3; align-items: center; height: 44px; color: #fff; font-weight: 600; font-size: 1rem; white-space: nowrap; }
 .hint { left: var(--side); gap: 12px; font-size: 1.15rem; text-shadow: 0 1px 3px rgba(12, 9, 20, .6), 0 1px 14px rgba(12, 9, 20, .7); pointer-events: none; }
@@ -119,7 +120,7 @@ h1 span { display: block; }
 @media (hover: hover) { .past:hover span { background: #fff; color: #221833; } }
 .past:focus-visible { border-radius: 22px; }
 @media (max-width: 480px) { .hint i { display: none; } .hint { font-size: 1.06rem; } }
-@media (max-width: 350px) { .hint, .past { font-size: .92rem; } .hint { gap: 9px; } .past span { padding: 0 13px; } .stage[data-set="tall"] { --map: 60px; } }
+@media (max-width: 350px) { .hint, .past { font-size: .92rem; } .hint { gap: 9px; } .past span { padding: 0 13px; } .stage[data-set="tall"] { --map: 48px; } }
 @media (max-width: 1200px) and (orientation: landscape) { .past { font-size: .88rem; } .past span { height: 34px; padding: 0 13px; } }
 .stop, .counter, .end, .map, .hint, .past, #film, #dot { display: none; }
 .film .hint, .film .past { display: flex; }
@@ -237,7 +238,7 @@ footer p + p { margin-top: 10px; }
     </div>
     <div class="stop" id="stop" aria-hidden="true"><p class="n" id="stop-name"></p><p id="stop-visit"></p></div>
     <div class="counter" id="counter" aria-hidden="true"><div class="num"><span data-h>0</span><small>h</small><span data-m>00</span><small>min</small></div><p>of your 6 hours</p></div>
-    <div class="map" id="route" aria-hidden="true"><svg viewBox="0 0 80 100"><path d="M66 94C64 82 52 72 52 58C52 51 50 47 44 44C37 40 29 40 22 34C17 30 13 26 10 20C16 6 38 14 52 8C80 10 78 66 66 94"/><g class="gold" id="gold"><path pathLength="1" d="M66 94C64 82 52 72 52 58"/><path pathLength="1" d="M52 58C52 51 50 47 44 44"/><path pathLength="1" d="M44 44C37 40 29 40 22 34"/><path pathLength="1" d="M22 34C17 30 13 26 10 20"/><path pathLength="1" d="M10 20C16 6 38 14 52 8"/><path pathLength="1" d="M52 8C80 10 78 66 66 94"/></g><circle cx="52" cy="58" r="3.4"/><circle cx="44" cy="44" r="3.4"/><circle cx="22" cy="34" r="3.4"/><circle cx="10" cy="20" r="3.4"/><circle cx="52" cy="8" r="3.4"/><circle class="ship" cx="66" cy="94" r="4"/></svg></div>
+    <div class="map" id="route" aria-hidden="true"><svg viewBox="0 0 62 104"><path d="M53.6 99.8L55.6 97.1L37.6 92.6L38.4 87.9L41.7 83.9L54.4 75L48.3 68.9L43.1 74.1L39.8 70.7M39.8 70.7L34.8 65.7M34.8 65.7L39.4 59.9L30.8 51.3L25.2 53.5L14.7 43M14.7 43L7.3 34.7M7.3 34.7L4.5 31.8L30.7 4.5L35 8.8M35 8.8L41.1 14.9L17.9 38.2L48.3 68.9"/><g class="gold" id="gold"><path pathLength="1" d="M53.6 99.8L55.6 97.1L37.6 92.6L38.4 87.9L41.7 83.9L54.4 75L48.3 68.9L43.1 74.1L39.8 70.7"/><path pathLength="1" d="M39.8 70.7L34.8 65.7"/><path pathLength="1" d="M34.8 65.7L39.4 59.9L30.8 51.3L25.2 53.5L14.7 43"/><path pathLength="1" d="M14.7 43L7.3 34.7"/><path pathLength="1" d="M7.3 34.7L4.5 31.8L30.7 4.5L35 8.8"/><path pathLength="1" d="M35 8.8L41.1 14.9L17.9 38.2L54.4 75L41.7 83.9L38.4 87.9L37.6 92.6L55.6 97.1L53.6 99.8"/></g><circle cx="39.8" cy="70.7" r="2.7"/><circle cx="34.8" cy="65.7" r="2.7"/><circle cx="14.7" cy="43" r="2.7"/><circle cx="7.3" cy="34.7" r="2.7"/><circle cx="35" cy="8.8" r="2.7"/><circle class="ship" cx="53.6" cy="99.8" r="3.2"/><circle class="here" id="here" r="3.9"/></svg></div>
     <div class="hint" id="hint" aria-hidden="true"><svg viewBox="0 0 20 24"><path d="M10 2v20M2 14l8 8 8-8"/></svg>Scroll to start<i> the trip</i></div>
     <a class="past" id="past" href="#when"><span>Skip to the app</span></a>
     <div class="end" id="end"><h2>Back with 34 minutes to spare.</h2><p>Five stops in 5 hours and 26 minutes.</p></div>
