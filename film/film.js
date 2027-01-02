@@ -66,8 +66,9 @@
   };
 
   /* ---- The dot: a white disc lying on the road at the tip of the line. It is drawn here, not filmed, so it goes on winking when the film rests.
+     It is always 3 metres wide, so only distance makes it look bigger or smaller.
      Each frame has its place, its size, the camera's zoom and tilt, and a small picture of what stands in front of it. ---- */
-  const canvas = $('dot'), pen = canvas.getContext('2d'), TILE = [96, 64, 32], REACH = 3.5 * 1.12, WINK = 2600;
+  const canvas = $('dot'), pen = canvas.getContext('2d'), REACH = 3.5 * 1.12, WINK = 2600;
   let dot = null;
   const loadDot = () => {
     const d = dot = { rows: null, half: 0, img: new Image() };
@@ -77,7 +78,7 @@
   };
   const sizeDot = () => {
     if (!dot?.rows) return;
-    const w = Math.ceil(dot.half * box.w) * 2, h = Math.ceil(w * TILE[1] / TILE[0]), k = Math.min(2, devicePixelRatio || 1);
+    const w = Math.ceil(dot.half * box.w) * 2, h = Math.ceil(w * 2 / 3), k = Math.min(2, devicePixelRatio || 1);
     dot.w = w; dot.h = h; dot.k = k; canvas.width = w * k; canvas.height = h * k; canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
   };
   const drawDot = (f, now) => {
@@ -107,9 +108,9 @@
     cut(body); fill('#96a0b6', .55 + .45 * wink, body);
     cut(top); fill('#fff', .35 + .65 * wink, top);
     // Keep only what nothing stands in front of.
-    const hx = REACH * K * g * box.w, hy = hx * TILE[1] / TILE[0], i = q[5];
+    const hx = REACH * K * g * box.w, hy = hx * 2 / 3, [tx, ty, tw] = q.slice(5);
     pen.globalAlpha = 1; pen.globalCompositeOperation = 'destination-in';
-    pen.drawImage(dot.img, i % TILE[2] * TILE[0] + .5, Math.floor(i / TILE[2]) * TILE[1] + .5, TILE[0] - 1, TILE[1] - 1, -hx, -hy, hx * 2, hy * 2);
+    pen.drawImage(dot.img, tx + .5, ty + .5, tw - 1, tw * 2 / 3 - 1, -hx, -hy, hx * 2, hy * 2);
   };
 
   /* ---- Scroll: the film slows down at each stop ---- */
