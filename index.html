@@ -116,7 +116,7 @@ h1 span { display: block; }
 .hint svg { width: 20px; height: 24px; overflow: visible; fill: none; stroke: var(--sun); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(12, 9, 20, .6)); }
 .past { right: var(--side); text-decoration: none; }
 .past span { display: flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 20px; background: rgba(18, 13, 28, .62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .42); transition: background .2s, color .2s; }
-.past:hover span { background: #fff; color: #221833; }
+@media (hover: hover) { .past:hover span { background: #fff; color: #221833; } }
 .past:focus-visible { border-radius: 22px; }
 @media (max-width: 480px) { .hint i { display: none; } .hint { font-size: 1.06rem; } }
 @media (max-width: 350px) { .hint, .past { font-size: .92rem; } .hint { gap: 9px; } .past span { padding: 0 13px; } .stage[data-set="tall"] { --map: 60px; } }

@@ -35,14 +35,15 @@
     const seen = (_, m) => { if (p.v !== v) return; p.frame = Math.floor(m.mediaTime * FPS + .01); v.requestVideoFrameCallback(seen); };
     v.requestVideoFrameCallback(seen);
   };
+  // iPhone and iPad only decode after the video has been started once.
+  const wake = v => { if (matchMedia('(pointer: coarse)').matches) v.play().then(() => { if (!run || run.q?.v !== v) v.pause(); }).catch(() => {}); };
   const open = p => {
     const v = document.createElement('video');
     v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(p.blob);
     p.v = v;
     v.addEventListener('loadeddata', () => { p.ready = true; }, { once: true });
     film.append(v); watch(p);
-    // iPhone and iPad only decode after the video has been started once.
-    if (matchMedia('(pointer: coarse)').matches) v.play().then(() => v.pause()).catch(() => {});
+    wake(v);
   };
   const frameOf = p => p.i * PART + clamp(0, p.frame ?? Math.round(p.v.currentTime * FPS - .5), PART - 1);
   const seek = want => {
@@ -74,7 +75,7 @@
     q.v.addEventListener('loadeddata', () => { q.ready = true; }, { once: true });
     const ok = r => r.ok ? r : Promise.reject(r.status);
     Promise.all([fetch(`film/fast-${set}.json`).then(r => ok(r).json()), fetch(`film/fast-${set}.mp4`).then(r => ok(r).blob())])
-      .then(([at, b]) => { if (fast !== q) return; q.at = at; q.v.src = URL.createObjectURL(b); film.append(q.v); }).catch(() => {});
+      .then(([at, b]) => { if (fast !== q) return; q.at = at; q.v.src = URL.createObjectURL(b); film.append(q.v); wake(q.v); }).catch(() => {});
   };
   const dropFast = () => { if (!fast) return; URL.revokeObjectURL(fast.v.src); fast.v.remove(); fast = null; };
   const go = y => scrollTo({ top: y, behavior: 'instant' });
