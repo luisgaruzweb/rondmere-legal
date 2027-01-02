@@ -9,7 +9,7 @@
   const stops = [...document.querySelectorAll('.stops li')].map((li, i) => ({
     key: NAMES[i], name: li.querySelector('h3').textContent, visit: li.dataset.visit
   }));
-  const tour = $('tour'), stage = $('stage'), film = $('film'), title = $('title'), counter = $('counter'), label = $('stop'), end = $('end'), route = $('route'), dots = [...route.querySelectorAll('circle')], legs = [...$('gold').children];
+  const tour = $('tour'), stage = $('stage'), film = $('film'), title = $('title'), counter = $('counter'), label = $('stop'), end = $('end'), route = $('route'), dots = [...route.querySelectorAll('circle')], legs = [...$('gold').children], hint = $('hint'), past = $('past');
   const reach = [17, 65, 101, 160, 248, 326], leave = [62, 90, 146, 239, 308]; // minutes from the ship
   const ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
@@ -64,6 +64,61 @@
       if (!p.v.seeking && Math.abs(p.v.currentTime - t) > .012) p.v.currentTime = t;
     }
   };
+
+  /* ---- Skipping: a short film of the whole day, slow at both ends. fast-*.json tells which film frame each of its pictures shows ---- */
+  const SPEED = 60, GLIDE = .95, EARLY = .5; // pictures a second; seconds the page glides, and how long before the end it starts
+  let fast = null, run = null;
+  const loadFast = () => {
+    const q = fast = { set, v: document.createElement('video'), at: null, ready: false };
+    q.v.className = 'fast'; q.v.muted = true; q.v.playsInline = true; q.v.preload = 'auto';
+    q.v.addEventListener('loadeddata', () => { q.ready = true; }, { once: true });
+    const ok = r => r.ok ? r : Promise.reject(r.status);
+    Promise.all([fetch(`film/fast-${set}.json`).then(r => ok(r).json()), fetch(`film/fast-${set}.mp4`).then(r => ok(r).blob())])
+      .then(([at, b]) => { if (fast !== q) return; q.at = at; q.v.src = URL.createObjectURL(b); film.append(q.v); }).catch(() => {});
+  };
+  const dropFast = () => { if (!fast) return; URL.revokeObjectURL(fast.v.src); fast.v.remove(); fast = null; };
+  const go = y => scrollTo({ top: y, behavior: 'instant' });
+  const target = () => $('when').getBoundingClientRect().top + scrollY;
+  const arrive = () => { root.classList.remove('racing'); run = null; $('first').focus({ preventScroll: true }); };
+  // Without the short film, the page fades to the next part.
+  const fade = () => {
+    run = null; root.classList.remove('racing');
+    document.body.animate([{ opacity: 1 }, { opacity: 0 }], 220).finished.then(() => { go(target()); cur = 1; arrive(); document.body.animate([{ opacity: 0 }, { opacity: 1 }], 320); });
+  };
+  const skip = e => {
+    if (!alive || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault(); if (run) return;
+    const from = toFrame(cur), q = fast;
+    if (from > 1120) { run = { f: from, glide: performance.now(), y: tour.offsetTop + tour.offsetHeight - H, on: false }; return; }
+    if (!q?.ready) return fade();
+    const i = Math.max(0, q.at.findIndex(f => f >= from)), me = run = { f: from, q, i, start: performance.now(), glide: 0, y: 0, on: false };
+    q.v.pause(); q.v.currentTime = (i + .5) / SPEED; q.v.playbackRate = i > 20 ? .4 : 1;
+    q.v.play().then(() => { if (run !== me) return; me.on = true; me.start = performance.now(); q.v.classList.add('on'); root.classList.add('racing'); }).catch(() => { if (run === me) fade(); });
+  };
+  // One step of skipping. Gives the film frame on screen.
+  const race = now => {
+    const r = run, v = r.q?.v;
+    if (r.on) {
+      if (r.i > 20) v.playbackRate = Math.min(1, .4 + (now - r.start) / 900);
+      r.f = r.q.at[Math.min(r.q.at.length - 1, Math.floor(v.currentTime * SPEED))];
+      const left = v.ended ? 0 : (v.duration - v.currentTime) / v.playbackRate;
+      if (!r.glide && left < EARLY) { r.glide = now; r.y = tour.offsetTop + tour.offsetHeight - H; root.classList.remove('racing'); }
+      if (!r.glide) go(frameTop(r.f));
+    }
+    if (r.glide) {
+      const k = clamp(0, (now - r.glide) / GLIDE / 1000, 1), y = target(); go(r.y + (y - r.y) * k * k * (3 - 2 * k));
+      if (k === 1) { const f = r.f; arrive(); cur = 1; return f; }
+    } else if (now - r.start > 6000) fade(); // the short film got stuck
+    return r.f;
+  };
+  // Scrolling, touching or a key gives the page back at the same place in the film.
+  const halt = e => {
+    if (!run || e.repeat || e.type === 'pointerdown' && past.contains(e.target)) return;
+    const { f, glide, q } = run; run = null; root.classList.remove('racing'); q?.v.pause();
+    if (!glide) { go(frameTop(f)); cur = scroll[Math.round(f)] / total; }
+  };
+  for (const n of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(n, halt, { passive: true });
+  past.addEventListener('click', skip);
 
   /* ---- The dot: a white disc lying on the road at the tip of the line. It is drawn here, not filmed, so it goes on winking when the film rests.
      It is always 3 metres wide, so only distance makes it look bigger or smaller.
@@ -123,6 +178,7 @@
     total = scroll[FRAMES - 1];
     tour.style.height = `calc(${Math.round(total)}vh + 100svh)`;
   };
+  const frameTop = f => tour.offsetTop + scroll[Math.round(f)] / total * (tour.offsetHeight - H);
   const toFrame = t => { const x = t * total; let a = 0, b = FRAMES - 1; while (b - a > 1) { const m = (a + b) >> 1; scroll[m] <= x ? a = m : b = m; } return a + (x - scroll[a]) / (scroll[b] - scroll[a]); };
 
   /* ---- Labels: choose the place where the stop stays uncovered the longest ---- */
@@ -158,7 +214,7 @@
   };
   const layout = () => {
     const was = set; W = stage.clientWidth; H = stage.clientHeight; set = H > W ? 'tall' : 'wide';
-    if (set !== was) { stage.dataset.set = set; makeParts(); makeScroll(); loadDot(); }
+    if (set !== was) { stage.dataset.set = set; makeParts(); makeScroll(); loadDot(); run = null; root.classList.remove('racing'); dropFast(); }
     // Same crop as the CSS: the wide film keeps its top edge, where the towers are.
     const A = set === 'tall' ? 9 / 16 : 16 / 9, w = Math.max(W, H * A), h = w / A;
     box = { w, h, x: (W - w) / 2, y: (H - h) * (set === 'tall' ? .4 : 0) };
@@ -180,18 +236,24 @@
     const t = clamp(0, -r.top / (r.height - H), 1);
     if (cur < 0 || Math.abs(t - cur) > .25) cur = t;
     cur += (t - cur) * (1 - Math.exp(-dt * 10)); if (Math.abs(t - cur) < .00003) cur = t;
-    const want = toFrame(cur); seek(want);
+    const racing = !!run, want = racing ? race(now) : toFrame(cur);
+    // After skipping the film is out of sight, so nothing more is fetched until the visitor comes back to it.
+    if (!racing && r.bottom > 1) seek(want);
+    if (!fast && shown) loadFast();
+    // The short film's picture stays until the real film shows the same place.
+    const cover = fast?.v.classList.contains('on');
+    if (cover && !racing && shown?.v && !shown.v.seeking && Math.abs(frameOf(shown) - want) < 3) fast.v.classList.remove('on');
     // Labels follow the picture that is really on screen, not the scroll position.
-    const f = shown?.v ? frameOf(shown) : want;
-    film.classList.toggle('ready', !!shown); drawDot(shown || want < 1 ? Math.floor(f) : -1, now);
-    const a = 1 - ease(28, 78, want), e = ease(1150, 1184, want); show(title, a, -(1 - a) * 40); show(end, e, (1 - e) * 36);
+    const f = shown?.v && !racing && !cover ? frameOf(shown) : want;
+    film.classList.toggle('ready', !!shown); drawDot(!racing && !cover && (shown || want < 1) ? Math.floor(f) : -1, now);
+    const a = 1 - ease(28, 78, want), e = racing ? 0 : ease(1150, 1184, want); show(hint, 1 - ease(2, 18, want)); show(past, racing ? 0 : 1 - ease(1130, 1150, want)); show(title, a, -(1 - a) * 40); show(end, e, (1 - e) * 36);
     const m = Math.round(minutes(f)), hh = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
     for (const n of document.querySelectorAll('[data-h]')) n.textContent = hh;
     for (const n of document.querySelectorAll('[data-m]')) n.textContent = mm;
     // Gold follows the travel and rests at each stop.
     legs.forEach((l, i) => { const from = i ? leave[i - 1] : 0, g = clamp(0, (minutes(f) - from) / (reach[i] - from), 1); l.style.strokeDashoffset = 1 - g; l.style.visibility = g ? 'inherit' : 'hidden'; });
     dots.forEach((d, i) => { const on = minutes(f) >= reach[i]; d.classList.toggle('on', on); d.classList.toggle('now', on && (i === stops.length || minutes(f) <= leave[i])); });
-    const n = places.findIndex(p => p && f >= p.a && f <= p.b), p = places[n];
+    const n = racing ? -1 : places.findIndex(p => p && f >= p.a && f <= p.b), p = places[n];
     let o = 0;
     if (p) {
       if (n !== card) { card = n; fill(p.s); label.style.left = `${p.x}px`; label.style.bottom = `${H - p.y - p.h}px`; }
@@ -199,16 +261,16 @@
     }
     // One after the other, so the time and the name never lie on top of each other.
     show(label, Math.max(0, 2 * o - 1));
-    const c = ease(140, 175, want) * (1 - ease(1112, 1140, want)) * Math.max(0, 1 - 2 * o); away = clamp(0, away + (hides(f) ? dt : -dt) * 4, 1); show(counter, c * (1 - away)); show(route, ease(140, 175, want) * (set === 'tall' ? 1 - ease(1138, 1150, want) : 1));
+    const c = ease(140, 175, want) * (1 - ease(1112, 1140, want)) * Math.max(0, 1 - 2 * o); away = clamp(0, away + (!racing && hides(f) ? dt : -dt) * 4, 1); show(counter, c * (1 - away)); show(route, ease(140, 175, want) * (set === 'tall' ? 1 - ease(1138, 1150, want) : 1));
   };
   // The time also steps aside while it would cover a stop.
   const hides = f => NAMES.some(k => { const P = FILM[set][k], i = f - P.from; return i >= 0 && i < P.n && covers(time, P.box[Math.min(P.box.length - 1, Math.round(i / STEP))], 0); });
-  const stop = () => { alive = false; parts.forEach(p => { p.dead = true; drop(p); }); tour.style.height = ''; root.classList.remove('film'); };
+  const stop = () => { alive = false; run = null; root.classList.remove('racing'); dropFast(); parts.forEach(p => { p.dead = true; drop(p); }); tour.style.height = ''; root.classList.remove('film'); };
 
   layout();
   let wait; addEventListener('resize', () => { if (!alive) return; clearTimeout(wait); wait = setTimeout(() => { if (stage.clientWidth !== W || Math.abs(stage.clientHeight - H) > 2) layout(); }, 120); });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches) stop(); });
   document.fonts?.ready.then(() => alive && layout());
   requestAnimationFrame(tick);
-  window.rondmereFilm = { get places() { return places; }, get shown() { return shown?.v ? frameOf(shown) : null; }, get set() { return set; }, get box() { return box; }, top: f => tour.offsetTop + scroll[f] / total * (tour.offsetHeight - H), covers };
+  window.rondmereFilm = { get places() { return places; }, get shown() { return shown?.v ? frameOf(shown) : null; }, get set() { return set; }, get box() { return box; }, get run() { return run; }, get fast() { return fast; }, top: frameTop, covers };
 })();

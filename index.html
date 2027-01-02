@@ -32,7 +32,7 @@
   --plum: #2c2040;
   --sun: #ffd486;
   --side: clamp(20px, 4vw, 56px);
-  --foot: clamp(50px, 8vh, 76px);
+  --foot: clamp(60px, 8vh, 76px);
   --map: clamp(56px, min(8.4vw, 15vh), 120px);
   --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
@@ -45,6 +45,7 @@ h1, h2, h3 { font-family: var(--display); line-height: 1; letter-spacing: -.035e
 h2 { font-size: clamp(2.4rem, 5.6vw, 4.6rem); }
 h3 { font-size: 1.5rem; line-height: 1.15; letter-spacing: -.02em; }
 a { color: var(--link); }
+[tabindex="-1"]:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 6px; }
 .wrap { width: min(1240px, 100% - 2 * var(--side)); margin-inline: auto; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -59,6 +60,12 @@ a { color: var(--link); }
 #film, #film video { position: absolute; inset: 0; width: 100%; height: 100%; }
 #film video { object-fit: cover; object-position: 50% 0; visibility: hidden; }
 #film video.on { visibility: visible; }
+/* Skipping plays a short, calmer film on top, a little darker. Together that keeps it from flashing. */
+#film { isolation: isolate; }
+#film .fast { z-index: 1; opacity: 0; transition: opacity .2s; }
+#film .fast.on { opacity: 1; }
+#film::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #0c0914; opacity: 0; transition: opacity .25s; }
+.racing #film::after { opacity: .3; }
 @media (orientation: portrait) {
   .stage { background: #2b2735 url(film/start-tall.webp) 50% 40% / cover; }
   #film video { object-position: 50% 40%; }
@@ -102,7 +109,20 @@ h1 span { display: block; }
 .map .on { fill: var(--sun); }
 .map .ship.on { stroke: var(--sun); }
 .map .now { transform: scale(1.5); }
-.stop, .counter, .end, .map, #film, #dot { display: none; }
+/* Below the letters: how to start the film, and the way past it. */
+.hint, .past { position: absolute; bottom: calc((var(--foot) - 44px) / 2); z-index: 3; align-items: center; height: 44px; color: #fff; font-weight: 600; font-size: 1rem; white-space: nowrap; }
+.hint { left: var(--side); gap: 12px; font-size: 1.15rem; text-shadow: 0 1px 3px rgba(12, 9, 20, .6), 0 1px 14px rgba(12, 9, 20, .7); pointer-events: none; }
+.hint i { font-style: normal; white-space: pre; margin-left: -12px; }
+.hint svg { width: 20px; height: 24px; overflow: visible; fill: none; stroke: var(--sun); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(12, 9, 20, .6)); }
+.past { right: var(--side); text-decoration: none; }
+.past span { display: flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 20px; background: rgba(18, 13, 28, .62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .42); transition: background .2s, color .2s; }
+.past:hover span { background: #fff; color: #221833; }
+.past:focus-visible { border-radius: 22px; }
+@media (max-width: 480px) { .hint i { display: none; } .hint { font-size: 1.06rem; } }
+@media (max-width: 350px) { .hint, .past { font-size: .92rem; } .hint { gap: 9px; } .past span { padding: 0 13px; } .stage[data-set="tall"] { --map: 60px; } }
+@media (max-width: 1200px) and (orientation: landscape) { .past { font-size: .88rem; } .past span { height: 34px; padding: 0 13px; } }
+.stop, .counter, .end, .map, .hint, .past, #film, #dot { display: none; }
+.film .hint, .film .past { display: flex; }
 .film .stop, .film .counter, .film .end, .film .map, .film #film, .film #dot { display: block; }
 .film .tour { height: 2300vh; }
 .film .stage { position: sticky; top: 0; }
@@ -163,6 +183,7 @@ footer p + p { margin-top: 10px; }
 }
 @media (orientation: landscape) and (max-aspect-ratio: 7 / 5) { .stop { max-width: 20vw; } .stop .n { font-size: 2.7vw; } }
 @media (max-width: 1100px) and (orientation: landscape) { .stage nav { column-gap: 15px; } }
+@media (max-height: 600px) and (orientation: portrait) { .shade { background: linear-gradient(rgba(12, 9, 20, .34), transparent 17%), linear-gradient(transparent 54%, rgba(12, 9, 20, .62) 90%); } }
 @media (max-height: 520px) and (orientation: landscape) {
   h1, .end h2 { font-size: 2.7rem; } .title p, .end p { margin-top: 10px; } .title .button { margin-top: 12px; min-height: 44px; } .title .note { display: none; }
   .shade { background: linear-gradient(rgba(12, 9, 20, .34), transparent 24%), linear-gradient(transparent 34%, rgba(12, 9, 20, .68) 78%); }
@@ -171,9 +192,11 @@ footer p + p { margin-top: 10px; }
 
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes pop { from { scale: 0; } 70% { scale: 1.25; } to { scale: 1; } }
+@keyframes down { 0%, 100% { translate: 0 -4px; } 50% { translate: 0 4px; } }
 @keyframes arrive { from { opacity: 0; translate: 0 44px; } }
 @media (prefers-reduced-motion: no-preference) {
   h1 span, .title > :not(h1) { animation: arrive 1s cubic-bezier(.16, 1, .3, 1) both; }
+  .hint { animation: arrive 1s .6s cubic-bezier(.16, 1, .3, 1) both; } .hint svg { animation: down 1.5s ease-in-out infinite; }
   h1 span + span { animation-delay: .1s; } .title > :not(h1) { animation-delay: .22s; }
   @supports (animation-timeline: view()) {
     .when h2, .how h2, .facts h2, .when h3, .when .three p, .step > div > *, .test h2, .test p, .test .button { animation: arrive linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; }
@@ -215,6 +238,8 @@ footer p + p { margin-top: 10px; }
     <div class="stop" id="stop" aria-hidden="true"><p class="n" id="stop-name"></p><p id="stop-visit"></p></div>
     <div class="counter" id="counter" aria-hidden="true"><div class="num"><span data-h>0</span><small>h</small><span data-m>00</span><small>min</small></div><p>of your 6 hours</p></div>
     <div class="map" id="route" aria-hidden="true"><svg viewBox="0 0 80 100"><path d="M66 94C64 82 52 72 52 58C52 51 50 47 44 44C37 40 29 40 22 34C17 30 13 26 10 20C16 6 38 14 52 8C80 10 78 66 66 94"/><g class="gold" id="gold"><path pathLength="1" d="M66 94C64 82 52 72 52 58"/><path pathLength="1" d="M52 58C52 51 50 47 44 44"/><path pathLength="1" d="M44 44C37 40 29 40 22 34"/><path pathLength="1" d="M22 34C17 30 13 26 10 20"/><path pathLength="1" d="M10 20C16 6 38 14 52 8"/><path pathLength="1" d="M52 8C80 10 78 66 66 94"/></g><circle cx="52" cy="58" r="3.4"/><circle cx="44" cy="44" r="3.4"/><circle cx="22" cy="34" r="3.4"/><circle cx="10" cy="20" r="3.4"/><circle cx="52" cy="8" r="3.4"/><circle class="ship" cx="66" cy="94" r="4"/></svg></div>
+    <div class="hint" id="hint" aria-hidden="true"><svg viewBox="0 0 20 24"><path d="M10 2v20M2 14l8 8 8-8"/></svg>Scroll to start<i> the trip</i></div>
+    <a class="past" id="past" href="#when"><span>Skip to the app</span></a>
     <div class="end" id="end"><h2>Back with 34 minutes to spare.</h2><p>Five stops in 5 hours and 26 minutes.</p></div>
   </div>
   <section class="day" aria-labelledby="day">
@@ -235,7 +260,7 @@ footer p + p { margin-top: 10px; }
 <main>
   <section class="when" id="when">
     <div class="wrap">
-      <h2>For the time you actually have</h2>
+      <h2 id="first" tabindex="-1">For the time you actually have</h2>
       <div class="three">
         <div><svg class="route" viewBox="0 0 300 96" aria-hidden="true"><path pathLength="1" d="M12 80C40 80 40 24 72 24S104 66 136 60S160 80 120 84S40 92 12 80"/><circle class="start" cx="12" cy="80" r="7" style="--i:0"/><circle cx="72" cy="24" r="7" style="--i:0.3"/><circle cx="136" cy="60" r="7" style="--i:0.62"/></svg><h3>A few free hours</h3><p>A layover, a cruise stop or an afternoon after work. Four hours in a new city? Here’s your day.</p></div>
         <div><svg class="route" viewBox="0 0 300 96" aria-hidden="true"><path pathLength="1" d="M12 80C36 80 30 20 62 20S92 58 118 48S130 84 96 84S36 90 12 80"/><path pathLength="1" d="M12 80C60 100 150 92 164 62S178 16 206 22S238 70 206 78S70 104 12 80"/><circle class="start" cx="12" cy="80" r="7" style="--i:0"/><circle cx="62" cy="20" r="7" style="--i:0.3"/><circle cx="118" cy="48" r="7" style="--i:0.55"/><circle cx="164" cy="62" r="7" style="--i:0.4"/><circle cx="206" cy="22" r="7" style="--i:0.6"/></svg><h3>A weekend away</h3><p>Skip the evening of tabs, lists and maps. Make a plan for Saturday, then another for Sunday.</p></div>
