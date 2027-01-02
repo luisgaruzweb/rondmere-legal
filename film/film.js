@@ -9,8 +9,8 @@
   const stops = [...document.querySelectorAll('.stops li')].map((li, i) => ({
     key: NAMES[i], name: li.querySelector('h3').textContent, visit: li.dataset.visit
   }));
-  const tour = $('tour'), stage = $('stage'), film = $('film'), title = $('title'), counter = $('counter'), label = $('stop'), end = $('end'), route = $('route'), dots = [...route.querySelectorAll('b')];
-  const DAY = 360, reach = [17, 65, 101, 160, 248, 326], leave = [62, 90, 146, 239, 308]; // minutes from the ship
+  const tour = $('tour'), stage = $('stage'), film = $('film'), title = $('title'), counter = $('counter'), label = $('stop'), end = $('end'), route = $('route'), dots = [...route.querySelectorAll('circle')], legs = [...$('gold').children];
+  const reach = [17, 65, 101, 160, 248, 326], leave = [62, 90, 146, 239, 308]; // minutes from the ship
   const ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const clamp = (a, x, b) => Math.max(a, Math.min(b, x));
 
@@ -137,11 +137,12 @@
   };
   const place = s => {
     const P = FILM[set][s.key]; fill(s);
-    label.style.left = label.style.transform = ''; // measure and start from the place the CSS gives it
+    label.style.left = label.style.bottom = label.style.transform = ''; // measure and start from the place the CSS gives it
     // The letters are narrower than their box when a name takes two lines.
     const lines = [...label.children].flatMap(e => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; });
     const w = Math.ceil(Math.max(...lines.map(q => q.right)) - label.getBoundingClientRect().left), h = label.offsetHeight, x = label.offsetLeft, y = label.offsetTop;
-    const spots = set === 'tall' ? [{ x, y }] : [{ x, y }, { x: W - w - x, y }];
+    // On computers: bottom left, beside the map, or above it.
+    const spots = set === 'tall' ? [{ x, y }] : [{ x, y }, { x: route.offsetLeft - w - 28, y }, { x: W - w - x, y: route.offsetTop - h - 24 }];
     let best = null;
     for (const q of spots) {
       const r = { ...q, w, h }; let run = 0, a = 0, clear = [0, 0]; // longest clear run: start and length
@@ -187,23 +188,23 @@
     const m = Math.round(minutes(f)), hh = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
     for (const n of document.querySelectorAll('[data-h]')) n.textContent = hh;
     for (const n of document.querySelectorAll('[data-m]')) n.textContent = mm;
-    $('used').style.transform = `scaleX(${minutes(f) / DAY})`;
+    // Gold follows the travel and rests at each stop.
+    legs.forEach((l, i) => { const from = i ? leave[i - 1] : 0, g = clamp(0, (minutes(f) - from) / (reach[i] - from), 1); l.style.strokeDashoffset = 1 - g; l.style.visibility = g ? 'inherit' : 'hidden'; });
     dots.forEach((d, i) => { const on = minutes(f) >= reach[i]; d.classList.toggle('on', on); d.classList.toggle('now', on && (i === stops.length || minutes(f) <= leave[i])); });
     const n = places.findIndex(p => p && f >= p.a && f <= p.b), p = places[n];
     let o = 0;
     if (p) {
-      if (n !== card) { card = n; fill(p.s); label.style.left = `${p.x}px`; }
+      if (n !== card) { card = n; fill(p.s); label.style.left = `${p.x}px`; label.style.bottom = `${H - p.y - p.h}px`; }
       const edge = Math.min(5, (p.b - p.a) / 4); o = ease(p.a - .01, p.a + edge, f) * (1 - ease(p.b - edge, p.b + .01, f));
     }
     // One after the other, so the time and the name never lie on top of each other.
     show(label, Math.max(0, 2 * o - 1));
-    const c = ease(140, 175, want) * (1 - ease(1112, 1140, want)) * Math.max(0, 1 - 2 * o); away = clamp(0, away + (hides(f) ? dt : -dt) * 4, 1); show(counter, c * (1 - away)); show(route, ease(140, 175, want));
+    const c = ease(140, 175, want) * (1 - ease(1112, 1140, want)) * Math.max(0, 1 - 2 * o); away = clamp(0, away + (hides(f) ? dt : -dt) * 4, 1); show(counter, c * (1 - away)); show(route, ease(140, 175, want) * (set === 'tall' ? 1 - ease(1138, 1150, want) : 1));
   };
   // The time also steps aside while it would cover a stop.
   const hides = f => NAMES.some(k => { const P = FILM[set][k], i = f - P.from; return i >= 0 && i < P.n && covers(time, P.box[Math.min(P.box.length - 1, Math.round(i / STEP))], 0); });
   const stop = () => { alive = false; parts.forEach(p => { p.dead = true; drop(p); }); tour.style.height = ''; root.classList.remove('film'); };
 
-  dots.forEach((d, i) => { d.style.left = `${reach[i] / DAY * 100}%`; });
   layout();
   let wait; addEventListener('resize', () => { if (!alive) return; clearTimeout(wait); wait = setTimeout(() => { if (stage.clientWidth !== W || Math.abs(stage.clientHeight - H) > 2) layout(); }, 120); });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches) stop(); });
