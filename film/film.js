@@ -169,7 +169,7 @@
   const minutes = f => { if (f <= clock[0][0]) return 0; for (let i = 1; i < clock.length; i++) if (f <= clock[i][0]) { const [a, b] = [clock[i - 1], clock[i]]; return a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0]); } return reach[5]; };
 
   const show = (e, o, y = 0) => { e.style.opacity = o; e.style.transform = y ? `translateY(${y}px)` : ''; e.style.visibility = o < .01 ? 'hidden' : 'visible'; };
-  let cur = -1, last = 0, card = -1, alive = true;
+  let cur = -1, last = 0, card = -1, away = 0, alive = true;
   const tick = now => {
     if (!alive) return;
     requestAnimationFrame(tick);
@@ -197,7 +197,7 @@
     }
     // One after the other, so the time and the name never lie on top of each other.
     show(label, Math.max(0, 2 * o - 1));
-    const c = ease(140, 175, want) * (1 - ease(1112, 1140, want)) * Math.max(0, 1 - 2 * o); show(counter, hides(f) ? 0 : c); show(route, ease(140, 175, want));
+    const c = ease(140, 175, want) * (1 - ease(1112, 1140, want)) * Math.max(0, 1 - 2 * o); away = clamp(0, away + (hides(f) ? dt : -dt) * 4, 1); show(counter, c * (1 - away)); show(route, ease(140, 175, want));
   };
   // The time also steps aside while it would cover a stop.
   const hides = f => NAMES.some(k => { const P = FILM[set][k], i = f - P.from; return i >= 0 && i < P.n && covers(time, P.box[Math.min(P.box.length - 1, Math.round(i / STEP))], 0); });
